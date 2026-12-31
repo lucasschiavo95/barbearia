@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { semOtimizar } from "@/lib/imagens";
 import { linkWhatsapp } from "@/lib/links";
 import { site } from "@/lib/site";
 import LinkWhatsapp from "./LinkWhatsapp";
@@ -17,7 +18,7 @@ export default function Hero() {
           priority
           sizes="100vw"
           className="hero-foto"
-          unoptimized={capa.src.endsWith(".svg")}
+          unoptimized={semOtimizar(capa.src)}
         />
       )}
       <div className="container hero-conteudo">

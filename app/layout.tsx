@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import Script from "next/script";
-import type { CSSProperties, ReactNode } from "react";
-import { horariosSchemaOrg } from "@/lib/horario";
-import { linkComoChegar, linkInstagram } from "@/lib/links";
+import type { ReactNode } from "react";
+import { dadosEstruturados, jsonParaScript } from "@/lib/dados-estruturados";
 import { site, urlDoSite } from "@/lib/site";
+import { variaveisDoTema } from "@/lib/tema";
 import "./globals.css";
 
 const fonteTexto = Inter({ subsets: ["latin"], variable: "--fonte-texto", display: "swap" });
@@ -34,63 +34,14 @@ export const viewport: Viewport = {
   colorScheme: site.tema === "escuro" ? "dark" : "light",
 };
 
-// Dados estruturados: ajudam o Google a mostrar endereço, horário, telefone e perguntas.
-const dadosEstruturados = [
-  {
-    "@context": "https://schema.org",
-    "@type": "BarberShop",
-    name: site.nome,
-    description: site.descricao,
-    ...(url && { url, image: `${url}/opengraph-image` }),
-    telephone: `+${site.whatsapp}`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: site.endereco.rua,
-      addressLocality: site.endereco.cidade,
-      addressRegion: site.endereco.estado,
-      postalCode: site.endereco.cep,
-      addressCountry: "BR",
-    },
-    openingHoursSpecification: horariosSchemaOrg(site.horarios),
-    hasMap: linkComoChegar(site),
-    ...(site.instagram && { sameAs: [linkInstagram(site.instagram)] }),
-    makesOffer: site.servicos.map((s) => ({
-      "@type": "Offer",
-      itemOffered: { "@type": "Service", name: s.nome },
-      ...(/^R\$ ?[\d.,]+$/.test(s.preco) && {
-        price: s.preco.replace(/[^\d,]/g, "").replace(",", "."),
-        priceCurrency: "BRL",
-      }),
-    })),
-  },
-  ...(site.perguntas?.length
-    ? [
-        {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: site.perguntas.map((p) => ({
-            "@type": "Question",
-            name: p.pergunta,
-            acceptedAnswer: { "@type": "Answer", text: p.resposta },
-          })),
-        },
-      ]
-    : []),
-];
-
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const tema = {
-    "--cor-primaria": site.cores.primaria,
-    "--cor-fundo": site.cores.fundo,
-    "--cor-fundo-alt": site.cores.fundoAlternativo,
-    "--cor-texto": site.cores.texto,
-    "--cor-texto-suave": site.cores.textoSuave,
-    "--cor-borda": site.cores.borda,
-    "--cor-texto-botao": site.cores.textoBotao,
-  } as CSSProperties;
-
   return (
-    <html lang="pt-BR" style={tema} className={`${fonteTexto.variable} ${fonteTitulo.variable}`} data-tema={site.tema}>
+    <html
+      lang="pt-BR"
+      style={variaveisDoTema(site.cores)}
+      className={`${fonteTexto.variable} ${fonteTitulo.variable}`}
+      data-tema={site.tema}
+    >
       <body>
         <a href="#conteudo" className="pular-para-conteudo">
           Pular para o conteúdo
@@ -102,8 +53,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         )}
         <script
           type="application/ld+json"
-          // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD precisa ir como texto. JSON.stringify não escapa "</script>"; o replace impede que um texto da configuração feche a tag.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(dadosEstruturados).replace(/</g, "\\u003c") }}
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD precisa ir como texto; jsonParaScript escapa o que fecharia a tag
+          dangerouslySetInnerHTML={{ __html: jsonParaScript(dadosEstruturados(site, url)) }}
         />
       </body>
     </html>

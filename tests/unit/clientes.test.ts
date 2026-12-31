@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CLIENTE_PADRAO, clientes } from "@/clientes";
 import type { Cliente } from "@/lib/tipos";
-import { validarCliente } from "@/lib/validar";
+import { validarCadastro, validarCliente } from "@/lib/validar";
 
 const publico = (caminho: string) => join(__dirname, "..", "..", "public", caminho);
 
@@ -36,14 +36,31 @@ describe.each(clientes.map((c) => [c.slug, c] as const))("cliente %s", (_slug, c
 });
 
 describe("cadastro de clientes", () => {
-  it("slugs únicos", () => {
-    const slugs = clientes.map((c) => c.slug);
-    expect(new Set(slugs).size).toBe(slugs.length);
+  it("nenhum cliente repete slug, nome, WhatsApp, Instagram, url ou Umami de outro", () => {
+    expect(validarCadastro(clientes)).toEqual([]);
   });
 
   it("o cliente padrão existe", () => {
     expect(clientes.some((c) => c.slug === CLIENTE_PADRAO)).toBe(true);
   });
+});
+
+describe("validarCadastro pega arquivo copiado sem trocar", () => {
+  const [a, b] = clientes;
+  const copia = (mudanca: Partial<Cliente>) => validarCadastro([a, { ...b, ...mudanca }]).join("\n");
+
+  it("mesmo WhatsApp", () =>
+    expect(copia({ whatsapp: a.whatsapp })).toMatch(`[${b.slug}] whatsapp é igual ao do cliente ${a.slug}`));
+  it("mesmo nome, com outra caixa", () => expect(copia({ nome: a.nome.toUpperCase() })).toMatch(/nome/));
+  it("mesmo Instagram, com @", () => expect(copia({ instagram: `@${a.instagram}` })).toMatch(/instagram/));
+  it("mesmo slug", () => expect(copia({ slug: a.slug })).toMatch(/slug/));
+  it("campos opcionais vazios não contam como repetidos", () =>
+    expect(
+      validarCadastro([
+        { ...a, url: undefined, umamiId: undefined },
+        { ...b, url: undefined, umamiId: undefined },
+      ]),
+    ).toEqual([]));
 });
 
 describe("validarCliente pega erros comuns", () => {
@@ -53,6 +70,8 @@ describe("validarCliente pega erros comuns", () => {
   it("WhatsApp com formatação", () => expect(com({ whatsapp: "(21) 99999-8888" })).toMatch(/whatsapp/));
   it("WhatsApp sem DDI", () => expect(com({ whatsapp: "21999998888" })).toMatch(/whatsapp/));
   it("Instagram com @", () => expect(com({ instagram: "@barbearia" })).toMatch(/instagram/));
+  it("Instagram da equipe com @", () =>
+    expect(com({ equipe: [{ nome: "Marcão", instagram: "@marcao" }] })).toMatch(/equipe: instagram de Marcão/));
   it("fuso inexistente", () => expect(com({ fusoHorario: "Brasil/Rio" })).toMatch(/fusoHorario/));
   it("cor sem #", () => expect(com({ cores: { ...base.cores, primaria: "c9a227" } })).toMatch(/primaria/));
   it("url com barra no fim", () => expect(com({ url: "https://exemplo.com.br/" })).toMatch(/url/));

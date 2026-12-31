@@ -31,8 +31,12 @@ export function validarCliente(c: Cliente): string[] {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.slug)) erro(`slug "${c.slug}" deve ter só letras minúsculas, números e hífens`);
   if (!c.nome.trim()) erro("nome vazio");
   if (!/^\d{12,13}$/.test(c.whatsapp)) erro(`whatsapp "${c.whatsapp}" deve ter só dígitos, com DDI e DDD (ex.: 5521999998888)`);
-  if (c.instagram !== undefined && !/^[A-Za-z0-9._]{1,30}$/.test(c.instagram))
-    erro(`instagram "${c.instagram}" inválido (sem @ e sem link)`);
+  const instagramValido = (usuario: string) => /^[A-Za-z0-9._]{1,30}$/.test(usuario);
+  if (c.instagram !== undefined && !instagramValido(c.instagram)) erro(`instagram "${c.instagram}" inválido (sem @ e sem link)`);
+  for (const p of c.equipe ?? []) {
+    if (p.instagram !== undefined && !instagramValido(p.instagram))
+      erro(`equipe: instagram de ${p.nome} "${p.instagram}" inválido (sem @ e sem link)`);
+  }
   if (!fusoValido(c.fusoHorario)) erro(`fusoHorario "${c.fusoHorario}" não existe (ex.: America/Sao_Paulo)`);
   if (!/^\d{5}-\d{3}$/.test(c.endereco.cep)) erro(`CEP "${c.endereco.cep}" deve estar no formato 00000-000`);
   if (!/^[A-Z]{2}$/.test(c.endereco.estado)) erro(`estado "${c.endereco.estado}" deve ser a sigla (ex.: RJ)`);
@@ -93,5 +97,32 @@ export function validarCliente(c: Cliente): string[] {
     erro(`umamiId "${c.umamiId}" deve ser o "Website ID" do Umami (formato 00000000-0000-0000-0000-000000000000)`);
   }
 
+  return erros;
+}
+
+// Campos que identificam uma barbearia: repetidos em outro cliente, quase sempre
+// significam um arquivo copiado em que se esqueceu de trocar algo.
+const CAMPOS_UNICOS = [
+  ["slug", (c: Cliente) => c.slug],
+  ["nome", (c: Cliente) => c.nome.trim().toLowerCase()],
+  ["whatsapp", (c: Cliente) => c.whatsapp],
+  ["instagram", (c: Cliente) => c.instagram?.replace(/^@/, "").toLowerCase()],
+  ["url", (c: Cliente) => c.url],
+  ["umamiId", (c: Cliente) => c.umamiId?.toLowerCase()],
+] as const;
+
+/** Confere o cadastro inteiro: o que precisa ser único entre os clientes. */
+export function validarCadastro(clientes: readonly Cliente[]): string[] {
+  const erros: string[] = [];
+  for (const [campo, valor] of CAMPOS_UNICOS) {
+    const primeiroCom = new Map<string, string>();
+    for (const c of clientes) {
+      const v = valor(c);
+      if (!v) continue;
+      const outro = primeiroCom.get(v);
+      if (outro) erros.push(`[${c.slug}] ${campo} é igual ao do cliente ${outro}: troque pelo desta barbearia`);
+      else primeiroCom.set(v, c.slug);
+    }
+  }
   return erros;
 }

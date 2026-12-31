@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { semOtimizar } from "@/lib/imagens";
 import type { Foto } from "@/lib/tipos";
 
 // SVG não passa pelo otimizador do Next; as outras imagens saem em WebP/AVIF no tamanho de cada tela.
-const semOtimizar = (src: string) => src.endsWith(".svg");
 
 // Grade de fotos que abre a foto grande ao clicar, com navegação por setas.
 export default function GaleriaFotos({ fotos }: { fotos: readonly Foto[] }) {

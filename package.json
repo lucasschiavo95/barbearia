@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "validar": "vitest run tests/unit/clientes.test.ts"
+    "validar": "vitest run tests/unit/clientes.test.ts",
+    "novo-cliente": "node scripts/novo-cliente.mjs"
   },
   "dependencies": {
     "next": "^16.5.1",

@@ -66,11 +66,18 @@ No Windows (PowerShell): `$env:CLIENTE="navalha-de-ouro"; npm run dev`
 
 ## Fazer o site de um cliente novo
 
-1. Copie `clientes/navalha-de-ouro.ts` para `clientes/<slug>.ts` (ex.: `clientes/barbearia-do-joao.ts`) **e a pasta `public/clientes/navalha-de-ouro/` para `public/clientes/<slug>/`**, para o site já funcionar com o ícone e as fotos provisórias. No arquivo novo, troque tudo: `slug`, nome, WhatsApp, endereço, cores, serviços, horários, fotos e depoimentos. O editor completa e confere os campos para você.
-2. Registre o cliente em [`clientes/index.ts`](clientes/index.ts).
-3. Troque, na pasta copiada, o ícone (`icon.svg`), a capa e as fotos da galeria (`galeria/`) pelas do cliente, e ajuste os caminhos `/clientes/<slug>/...` no arquivo de configuração.
-4. Rode `npm run validar`. Ele aponta erros comuns, como WhatsApp com parênteses, hora escrita "9h", fuso inexistente, foto faltando ou cor com pouco contraste.
-5. Acrescente o slug na lista `cliente:` de [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+```bash
+npm run novo-cliente -- barbearia-do-joao "Barbearia do João"
+```
+
+O comando copia o modelo (Navalha de Ouro) para `clientes/barbearia-do-joao.ts`, copia o ícone e as fotos provisórias para `public/clientes/barbearia-do-joao/` e registra o cliente. O site já abre com `CLIENTE=barbearia-do-joao npm run dev`.
+
+Depois:
+1. Em `clientes/barbearia-do-joao.ts`, troque WhatsApp, telefone, Instagram, endereço, slogan, serviços, preços, horários, cores e depoimentos. O editor completa e confere os campos para você.
+2. Troque o ícone, a capa e as fotos em `public/clientes/barbearia-do-joao/` pelas do cliente.
+3. Rode `npm run validar`. Ele aponta erros comuns, como WhatsApp com parênteses, hora escrita "9h", fuso inexistente, foto faltando ou cor com pouco contraste, e também **o que ficou igual ao de outro cliente**, como o WhatsApp do modelo.
+
+O GitHub testa o cliente novo sozinho: ele acha os clientes pelos arquivos em `clientes/`.
 
 Dicas de configuração:
 - `whatsapp`: só dígitos, com 55 e o DDD (`5521999998888`).
@@ -122,12 +129,13 @@ Na primeira vez, eles pedem `npx playwright install chromium`. No GitHub, tudo i
 
 ```
 clientes/       um arquivo de configuração por barbearia
-lib/            lógica: tipos, horários, links, validação e escolha do cliente
-components/     partes da página
+lib/            lógica: tipos, horários, links, validação, dados para o Google e escolha do cliente
+components/     partes da página (cada seção usa o componente Secao)
 app/            página, layout, imagem de prévia, sitemap e robots
 public/clientes/<slug>/   ícone e fotos de cada cliente
 tests/unit/     testes unitários (Vitest)
 tests/e2e/      testes no navegador (Playwright)
+scripts/        comando novo-cliente
 docs/           imagens deste README
 ```
 

@@ -3,6 +3,7 @@ import { site } from "@/lib/site";
 import type { Pagamento } from "@/lib/tipos";
 import LinkWhatsapp from "./LinkWhatsapp";
 import Mapa from "./Mapa";
+import { TituloSecao } from "./Secao";
 import TabelaHorarios from "./TabelaHorarios";
 
 const NOME_PAGAMENTO: Record<Pagamento, string> = {
@@ -18,9 +19,7 @@ export default function Localizacao() {
     <section id="localizacao" className="secao" aria-labelledby="titulo-localizacao">
       <div className="container localizacao">
         <div>
-          <h2 id="titulo-localizacao" className="titulo-secao">
-            Onde estamos
-          </h2>
+          <TituloSecao id="localizacao">Onde estamos</TituloSecao>
           <address className="endereco">
             {site.endereco.rua}
             <br />
