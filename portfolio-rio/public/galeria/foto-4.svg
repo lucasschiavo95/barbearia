@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="hsl(40,45%,32%)"/><stop offset="1" stop-color="hsl(40,40%,18%)"/>
+  </linearGradient></defs>
+  <rect width="400" height="400" fill="url(#g)"/>
+  <path d="M0 330 Q100 300 200 330 T400 330 V400 H0Z" fill="#f5eee3" opacity="0.12"/>
+  <path d="M0 355 Q100 325 200 355 T400 355 V400 H0Z" fill="#f5eee3" opacity="0.12"/>
+  <g fill="none" stroke="#f5eee3" stroke-width="6" opacity="0.85" transform="translate(200 165)">
+    <circle cx="-30" cy="25" r="18"/><circle cx="30" cy="25" r="18"/>
+    <path d="M-17 12 L40 -45 M17 12 L-40 -45"/>
+  </g>
+  <text x="200" y="275" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#fffaf3">Platinado</text>
+</svg>
