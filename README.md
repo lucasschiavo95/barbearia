@@ -1,11 +1,37 @@
 # barbearia
 
-Sites de uma página para barbearias, feitos em Next.js. **Um código só, um arquivo por cliente**: para fazer o site de uma barbearia nova, você cria um arquivo de configuração e escolhe o cliente na hora de publicar.
+Um modelo de site para barbearias, feito em Next.js.
 
-| Cliente | Arquivo | O que é |
+**É um projeto só.** O mesmo código monta o site de qualquer barbearia: o que muda de uma para outra é **um arquivo de configuração** com nome, endereço, serviços, preços, horários, cores e fotos.
+
+```
+código do site (app/, components/, lib/)   ←  igual para todas
+        +
+clientes/<barbearia>.ts                     ←  um arquivo por barbearia
+        =
+site daquela barbearia
+```
+
+O repositório vem com **dois arquivos de exemplo**, para mostrar o mesmo site em dois estilos. As duas barbearias são **fictícias**:
+
+| Exemplo | Arquivo | Estilo |
 |---|---|---|
-| `pedra-e-mar` (padrão) | [`clientes/pedra-e-mar.ts`](clientes/pedra-e-mar.ts) | Portfólio, tema claro. Barbearia **fictícia** em Botafogo (RJ) |
-| `navalha-de-ouro` | [`clientes/navalha-de-ouro.ts`](clientes/navalha-de-ouro.ts) | Modelo base, tema escuro, com pausa para almoço |
+| Pedra & Mar (Botafogo, RJ) | [`clientes/pedra-e-mar.ts`](clientes/pedra-e-mar.ts) | Claro, com promoção e equipe. É o que abre por padrão |
+| Navalha de Ouro (São Paulo) | [`clientes/navalha-de-ouro.ts`](clientes/navalha-de-ouro.ts) | Escuro, com foto de capa e pausa para almoço. Bom ponto de partida para copiar |
+
+Para um cliente real, você cria mais um arquivo em `clientes/`. Veja [Fazer o site de um cliente novo](#fazer-o-site-de-um-cliente-novo).
+
+## Como fica
+
+**O caminho do cliente no celular**, do primeiro toque ao horário marcado:
+
+![Fluxo do cliente: chega no site, escolhe o serviço, vê os trabalhos, tira dúvidas, confere o horário e agenda no WhatsApp com a mensagem pronta](docs/fluxo.jpg)
+
+| Pedra & Mar (tema claro, com promoção e equipe) | Navalha de Ouro (tema escuro, com foto de capa e pausa para almoço) |
+|---|---|
+| ![Página da Pedra & Mar Barbearia](docs/pagina-pedra-e-mar.jpg) | ![Página da Barbearia Navalha de Ouro](docs/pagina-navalha-de-ouro.jpg) |
+
+As fotos da galeria e a capa do Navalha são provisórias: troque pelas fotos reais de cada cliente.
 
 ## Rodar no seu computador
 
