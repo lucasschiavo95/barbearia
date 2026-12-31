@@ -1,0 +1,28 @@
+import { clientes, CLIENTE_PADRAO } from "@/clientes";
+import { validarCliente } from "./validar";
+import type { Cliente } from "./tipos";
+
+/** Encontra o cliente pelo slug, falhando com uma mensagem clara se não existir ou tiver erro. */
+export function carregarCliente(slug: string): Cliente {
+  const cliente = clientes.find((c) => c.slug === slug);
+  if (!cliente) {
+    const disponiveis = clientes.map((c) => c.slug).join(", ");
+    throw new Error(`Cliente "${slug}" não encontrado. Disponíveis: ${disponiveis}. Confira a variável CLIENTE.`);
+  }
+  const erros = validarCliente(cliente);
+  if (erros.length > 0) {
+    throw new Error(`Configuração do cliente "${slug}" tem problemas:\n- ${erros.join("\n- ")}`);
+  }
+  return cliente;
+}
+
+/** O cliente deste build, escolhido pela variável de ambiente CLIENTE. */
+export const site: Cliente = carregarCliente(process.env.CLIENTE ?? CLIENTE_PADRAO);
+
+/** Endereço público do site: SITE_URL, depois a url do cliente, depois o domínio da Vercel. */
+export function urlDoSite(): string | undefined {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, "");
+  if (site.url) return site.url;
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return undefined;
+}
