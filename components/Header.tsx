@@ -1,6 +1,7 @@
 import { site } from "@/lib/site";
 import { linkWhatsapp } from "@/lib/links";
 import MenuCelular from "./MenuCelular";
+import LinkWhatsapp from "./LinkWhatsapp";
 
 export type ItemMenu = { href: string; texto: string };
 
@@ -30,9 +31,9 @@ export default function Header() {
               {i.texto}
             </a>
           ))}
-          <a href={agendar} className="botao botao-pequeno" target="_blank" rel="noopener noreferrer">
+          <LinkWhatsapp href={agendar} origem="cabecalho" className="botao botao-pequeno">
             Agendar
-          </a>
+          </LinkWhatsapp>
         </nav>
         <MenuCelular itens={itens} linkAgendar={agendar} />
       </div>

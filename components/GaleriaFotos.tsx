@@ -1,7 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Foto } from "@/lib/tipos";
+
+// SVG não passa pelo otimizador do Next; as outras imagens saem em WebP/AVIF no tamanho de cada tela.
+const semOtimizar = (src: string) => src.endsWith(".svg");
 
 // Grade de fotos que abre a foto grande ao clicar, com navegação por setas.
 export default function GaleriaFotos({ fotos }: { fotos: readonly Foto[] }) {
@@ -42,8 +46,13 @@ export default function GaleriaFotos({ fotos }: { fotos: readonly Foto[] }) {
         {fotos.map((f, i) => (
           <li key={f.src}>
             <button type="button" className="galeria-item" onClick={() => abrir(i)} aria-label={`Ampliar: ${f.alt}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={f.src} alt={f.alt} loading="lazy" decoding="async" />
+              <Image
+                src={f.src}
+                alt={f.alt}
+                fill
+                sizes="(max-width: 760px) 50vw, 360px"
+                unoptimized={semOtimizar(f.src)}
+              />
             </button>
           </li>
         ))}
@@ -57,8 +66,9 @@ export default function GaleriaFotos({ fotos }: { fotos: readonly Foto[] }) {
       >
         {foto && (
           <figure>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={foto.src} alt={foto.alt} />
+            <div className="foto-ampliada-quadro">
+              <Image src={foto.src} alt={foto.alt} fill sizes="(max-width: 980px) 92vw, 900px" unoptimized={semOtimizar(foto.src)} />
+            </div>
             <figcaption>
               {foto.alt} <span className="foto-contador">{(atual ?? 0) + 1} de {fotos.length}</span>
             </figcaption>

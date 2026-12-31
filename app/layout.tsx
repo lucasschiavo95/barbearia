@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties, ReactNode } from "react";
+import Script from "next/script";
 import { Inter, Playfair_Display } from "next/font/google";
 import { site, urlDoSite } from "@/lib/site";
 import { horariosSchemaOrg } from "@/lib/horario";
@@ -95,6 +96,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Pular para o conteúdo
         </a>
         {children}
+        {site.umamiId && (
+          // Estatísticas sem cookies: visitas e cliques marcados com data-umami-event.
+          <Script src="https://cloud.umami.is/script.js" data-website-id={site.umamiId} strategy="afterInteractive" />
+        )}
         <script
           type="application/ld+json"
           // JSON.stringify não escapa "</script>"; o replace impede que um texto da configuração feche a tag.

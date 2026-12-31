@@ -169,3 +169,66 @@ test("todas as imagens carregam e têm descrição", async ({ page }) => {
     await expect.poll(() => img.evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   }
 });
+
+test("todo link de WhatsApp é contado, com a origem do clique", async ({ page }) => {
+  await page.goto("/");
+  const links = page.locator('a[href*="wa.me"]');
+  const dados = await links.evaluateAll((as) =>
+    as.map((a) => ({ evento: a.getAttribute("data-umami-event"), origem: a.getAttribute("data-umami-event-origem") })),
+  );
+  expect(dados.length).toBeGreaterThan(5);
+  for (const d of dados) {
+    expect(d.evento).toBe("Agendar pelo WhatsApp");
+    expect(d.origem).toMatch(/^(cabecalho|menu|topo|servico|promocao|localizacao|rodape|flutuante)$/);
+  }
+  const servico = page.locator(".servico").first();
+  const nome = (await servico.locator("h3").innerText()).split("\n")[0].trim();
+  await expect(servico.locator("a")).toHaveAttribute("data-umami-event-servico", nome);
+});
+
+test("sem umamiId, nenhum script de estatística é carregado", async ({ page }) => {
+  const pedidos: string[] = [];
+  page.on("request", (r) => pedidos.push(r.url()));
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const temId = await page.locator('script[data-website-id]').count();
+  test.skip(temId > 0, "este cliente tem Umami configurado");
+  expect(pedidos.filter((u) => u.includes("umami"))).toEqual([]);
+});
+
+test("faixa de promoção: aparece, leva ao WhatsApp e fecha", async ({ page }) => {
+  await page.goto("/");
+  const faixa = page.getByRole("complementary", { name: "Promoção" });
+  await page.waitForLoadState("networkidle");
+  test.skip((await faixa.count()) === 0, "este cliente não tem promoção ativa");
+  await expect(faixa).toBeVisible();
+  await expect(faixa.getByRole("link", { name: "Quero" })).toHaveAttribute("data-umami-event-origem", "promocao");
+  await faixa.getByRole("button", { name: "Fechar promoção" }).click();
+  await expect(faixa).toBeHidden();
+  // Continua fechada ao recarregar, na mesma visita
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("complementary", { name: "Promoção" })).toHaveCount(0);
+});
+
+test("foto de capa otimizada e com o texto legível por cima", async ({ page }) => {
+  await page.goto("/");
+  const capa = page.locator(".hero-foto");
+  test.skip((await capa.count()) === 0, "este cliente não tem foto de capa");
+  await expect.poll(() => capa.evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  // Passa pelo otimizador do Next e não é carregada com atraso (é a primeira coisa da tela)
+  expect(await capa.evaluate((i) => (i as HTMLImageElement).currentSrc)).toContain("/_next/image");
+  await expect(capa).not.toHaveAttribute("loading", "lazy");
+  const corTitulo = await page.locator("h1").evaluate((h) => getComputedStyle(h).color);
+  expect(corTitulo).toBe("rgb(255, 255, 255)");
+});
+
+test("fotos otimizadas são entregues em formato leve", async ({ page, request }) => {
+  await page.goto("/");
+  const capa = page.locator(".hero-foto");
+  test.skip((await capa.count()) === 0, "este cliente não tem foto JPG/PNG para otimizar");
+  const src = await capa.evaluate((i) => (i as HTMLImageElement).currentSrc);
+  const resposta = await request.get(src, { headers: { accept: "image/avif,image/webp,*/*" } });
+  expect(resposta.ok()).toBe(true);
+  expect(resposta.headers()["content-type"]).toMatch(/image\/(avif|webp)/);
+});

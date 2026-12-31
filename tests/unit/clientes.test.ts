@@ -17,8 +17,8 @@ describe.each(clientes.map((c) => [c.slug, c] as const))("cliente %s", (_slug, c
     expect(existsSync(publico(`clientes/${cliente.slug}/icon.svg`))).toBe(true);
   });
 
-  it("todas as fotos da galeria existem", () => {
-    for (const foto of cliente.galeria.filter((f) => f.src.startsWith("/"))) {
+  it("todas as fotos (galeria e capa) existem", () => {
+    for (const foto of [...cliente.galeria, ...(cliente.fotoCapa ? [cliente.fotoCapa] : [])]) {
       expect(existsSync(publico(foto.src)), foto.src).toBe(true);
     }
   });
@@ -69,6 +69,26 @@ describe("validarCliente pega erros comuns", () => {
     expect(com({ horarios: { ...base.horarios, terca: [["19:00", "09:00"]] } })).toMatch(/antes de fecha/));
   it("períodos sobrepostos", () =>
     expect(com({ horarios: { ...base.horarios, terca: [["09:00", "13:00"], ["12:00", "18:00"]] } })).toMatch(/sobrepostos/));
+  it("foto de outro site", () =>
+    expect(com({ galeria: [{ src: "https://exemplo.com/foto.jpg", alt: "x" }] })).toMatch(/public\/clientes/));
+  it("foto em formato não suportado", () =>
+    expect(com({ galeria: [{ src: `/clientes/${base.slug}/foto.heic`, alt: "x" }] })).toMatch(/JPG/));
+  it("capa fora da pasta do cliente", () => expect(com({ fotoCapa: { src: "/capa.jpg", alt: "x" } })).toMatch(/capa\.jpg/));
+  it("promoção com data inválida", () =>
+    expect(com({ promocao: { texto: "x", fim: "2027-02-30" } })).toMatch(/fim "2027-02-30"/));
+  it("promoção com data no formato brasileiro", () =>
+    expect(com({ promocao: { texto: "x", inicio: "02/08/2027" } })).toMatch(/AAAA-MM-DD/));
+  it("promoção terminando antes de começar", () =>
+    expect(com({ promocao: { texto: "x", inicio: "2027-08-08", fim: "2027-08-02" } })).toMatch(/depois do fim/));
+  it("promoção longa demais", () => expect(com({ promocao: { texto: "x".repeat(91) } })).toMatch(/até 90/));
+  it("ID do Umami errado", () => expect(com({ umamiId: "meu-site" })).toMatch(/umamiId/));
+  it("promoção e Umami corretos não acusam nada", () =>
+    expect(
+      com({
+        promocao: { texto: "Terça: corte por R$ 40", inicio: "2027-08-02", fim: "2027-08-08" },
+        umamiId: "3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f",
+      }),
+    ).toBe(""));
   it("configuração correta não acusa nada", () => expect(com({})).toBe(""));
 });
 

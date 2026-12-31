@@ -3,6 +3,7 @@ import { linkComoChegar, linkMapaEmbutido, linkWhatsapp } from "@/lib/links";
 import type { Pagamento } from "@/lib/tipos";
 import TabelaHorarios from "./TabelaHorarios";
 import Mapa from "./Mapa";
+import LinkWhatsapp from "./LinkWhatsapp";
 
 const NOME_PAGAMENTO: Record<Pagamento, string> = {
   pix: "Pix",
@@ -27,9 +28,9 @@ export default function Localizacao() {
             <br />
             CEP {site.endereco.cep}
             <br />
-            <a href={linkWhatsapp(site)} target="_blank" rel="noopener noreferrer">
+            <LinkWhatsapp href={linkWhatsapp(site)} origem="localizacao">
               {site.telefoneExibicao}
-            </a>
+            </LinkWhatsapp>
           </address>
           <a href={linkComoChegar(site)} className="botao botao-contorno" target="_blank" rel="noopener noreferrer">
             Como chegar

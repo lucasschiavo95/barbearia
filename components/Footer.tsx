@@ -1,5 +1,6 @@
 import { site } from "@/lib/site";
 import { linkInstagram, linkWhatsapp } from "@/lib/links";
+import LinkWhatsapp from "./LinkWhatsapp";
 
 export default function Footer() {
   return (
@@ -10,9 +11,9 @@ export default function Footer() {
           {site.endereco.rua} · {site.endereco.bairro}, {site.endereco.cidade} - {site.endereco.estado}
         </p>
         <p className="footer-links">
-          <a href={linkWhatsapp(site)} target="_blank" rel="noopener noreferrer">
+          <LinkWhatsapp href={linkWhatsapp(site)} origem="rodape">
             WhatsApp
-          </a>
+          </LinkWhatsapp>
           {site.instagram && (
             <a href={linkInstagram(site.instagram)} target="_blank" rel="noopener noreferrer">
               Instagram

@@ -42,6 +42,17 @@ export type Profissional = { nome: string; especialidade?: string; instagram?: s
 
 export type Pagamento = "pix" | "credito" | "debito" | "dinheiro" | "vale";
 
+export type Promocao = {
+  /** Texto da faixa, ex.: "Toda terça: corte + barba por R$ 80". */
+  texto: string;
+  /** Mensagem do WhatsApp ao clicar em "Quero". Sem ela, usa a mensagem padrão. */
+  mensagemWhatsapp?: string;
+  /** Primeiro dia em que aparece, "AAAA-MM-DD". Sem data, aparece desde já. */
+  inicio?: string;
+  /** Último dia em que aparece, "AAAA-MM-DD". Sem data, não expira. */
+  fim?: string;
+};
+
 export type Cliente = {
   /** Identificador usado na variável CLIENTE e na pasta public/clientes/<slug>. */
   slug: string;
@@ -79,6 +90,15 @@ export type Cliente = {
   };
   /** "escuro" ou "claro": ajusta detalhes como a barra de status do celular. */
   tema: "escuro" | "claro";
+
+  /** Foto de fundo do topo, em public/clientes/<slug>/. De preferência JPG, com 1920 px de largura. */
+  fotoCapa?: Foto;
+  promocao?: Promocao;
+  /**
+   * ID do site no Umami (umami.is), para contar visitas e cliques no WhatsApp.
+   * Sem ID, nenhum script de estatística é carregado.
+   */
+  umamiId?: string;
 
   servicos: readonly Servico[];
   horarios: Horarios;

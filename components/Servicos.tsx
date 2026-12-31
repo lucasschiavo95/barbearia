@@ -1,5 +1,6 @@
 import { site } from "@/lib/site";
 import { linkWhatsapp, mensagemServico } from "@/lib/links";
+import LinkWhatsapp from "./LinkWhatsapp";
 
 export default function Servicos() {
   return (
@@ -21,15 +22,15 @@ export default function Servicos() {
               </div>
               <div className="servico-direita">
                 <strong className="servico-preco">{s.preco}</strong>
-                <a
+                <LinkWhatsapp
                   href={linkWhatsapp(site, mensagemServico(s.nome))}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  origem="servico"
+                  servico={s.nome}
                   className="servico-link"
                   aria-label={`Agendar ${s.nome} pelo WhatsApp`}
                 >
                   Agendar
-                </a>
+                </LinkWhatsapp>
               </div>
             </li>
           ))}

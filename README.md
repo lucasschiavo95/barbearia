@@ -25,6 +25,10 @@ No Windows (PowerShell): `$env:CLIENTE="navalha-de-ouro"; npm run dev`
 ## O que o site tem
 
 - **Agendamento pelo WhatsApp** com mensagem pronta, e um botão por serviço que já diz qual serviço é
+- **Foto de capa** no topo, com camada escura para o texto ficar legível
+- **Faixa de promoção** com datas para aparecer e sumir sozinha (ex.: Dia dos Pais), que o visitante pode fechar
+- **Contagem de cliques no WhatsApp** pelo Umami: quantos pedidos de horário o site gerou e de qual botão vieram
+- **Fotos otimizadas**: o site entrega cada foto em WebP/AVIF, no tamanho certo para a tela, e carrega a galeria só quando o visitante chega nela
 - **Selo "Aberto agora"**, no fuso da barbearia: avisa "Fecha em 15 min", mostra "Abre hoje às 13:00" no almoço e "Fechado · abre amanhã às 10:00" à noite
 - **Horários com pausa** (almoço) e o dia de hoje destacado na tabela
 - **Serviços** com preço, duração e destaque "Mais pedido"
@@ -46,6 +50,19 @@ Dicas de configuração:
 - `whatsapp`: só dígitos, com 55 e o DDD (`5521999998888`).
 - `horarios`: `[]` é fechado; `[["09:00", "12:00"], ["13:00", "19:00"]]` é aberto com pausa para almoço.
 - `avisoPortfolio`: deixe de fora num cliente real.
+- `fotoCapa`: JPG com uns 1920 px de largura, em `public/clientes/<slug>/`. Pode ser pesada: o site gera as versões leves.
+- `promocao`: `inicio` e `fim` no formato `"2027-08-02"`, ambos opcionais. A data é conferida no navegador, no fuso da barbearia, então a faixa aparece e some sem precisar publicar de novo.
+
+## Contar os cliques no WhatsApp (Umami)
+
+O [Umami](https://umami.is) conta visitas e cliques sem cookies (dispensa aquele aviso de cookies). Tem plano gratuito; confira os limites atuais no site deles.
+
+1. Crie uma conta em umami.is e adicione o site com o domínio do cliente.
+2. Copie o **Website ID** e coloque em `umamiId` no arquivo do cliente.
+3. Publique. Cada clique num botão de WhatsApp vira o evento **"Agendar pelo WhatsApp"**, com a **origem** (topo, serviço, botão flutuante, promoção, menu, cabeçalho, endereço ou rodapé) e o nome do serviço.
+4. No Umami, gere um **link de compartilhamento** do painel para mostrar ao dono quantos pedidos o site trouxe.
+
+Sem `umamiId`, nenhum script de estatística é carregado.
 
 ## Publicar na Vercel (grátis)
 

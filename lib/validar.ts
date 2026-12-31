@@ -4,6 +4,12 @@ import { paraMinutos } from "./horario";
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const COR = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
+function dataValida(data: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return false;
+  const d = new Date(`${data}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(data);
+}
+
 function fusoValido(fuso: string): boolean {
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: fuso });
@@ -60,11 +66,26 @@ export function validarCliente(c: Cliente): string[] {
     nomes.add(s.nome);
   }
 
-  for (const f of c.galeria) {
-    if (!f.src.startsWith(`/clientes/${c.slug}/`) && !f.src.startsWith("https://")) {
-      erro(`foto "${f.src}" deve ficar em public/clientes/${c.slug}/`);
-    }
+  // Fotos locais podem ser otimizadas pelo Next (tamanho e formato certos para cada tela).
+  const fotos = [...c.galeria, ...(c.fotoCapa ? [c.fotoCapa] : [])];
+  for (const f of fotos) {
+    if (!f.src.startsWith(`/clientes/${c.slug}/`)) erro(`foto "${f.src}" deve ficar em public/clientes/${c.slug}/`);
+    if (!/\.(jpe?g|png|webp|avif|svg)$/i.test(f.src)) erro(`foto "${f.src}" deve ser JPG, PNG, WebP, AVIF ou SVG`);
     if (!f.alt.trim()) erro(`foto "${f.src}" sem descrição (alt)`);
+  }
+
+  if (c.promocao) {
+    const { texto, inicio, fim } = c.promocao;
+    if (!texto.trim()) erro("promoção sem texto");
+    if (texto.length > 90) erro(`texto da promoção tem ${texto.length} caracteres; use até 90 para caber no celular`);
+    for (const [nome, data] of [["inicio", inicio], ["fim", fim]] as const) {
+      if (data !== undefined && !dataValida(data)) erro(`promoção: ${nome} "${data}" deve ser uma data AAAA-MM-DD`);
+    }
+    if (inicio && fim && inicio > fim) erro(`promoção: inicio (${inicio}) depois do fim (${fim})`);
+  }
+
+  if (c.umamiId !== undefined && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(c.umamiId)) {
+    erro(`umamiId "${c.umamiId}" deve ser o "Website ID" do Umami (formato 00000000-0000-0000-0000-000000000000)`);
   }
 
   return erros;

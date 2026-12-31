@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { ItemMenu } from "./Header";
+import LinkWhatsapp from "./LinkWhatsapp";
 
 export default function MenuCelular({ itens, linkAgendar }: { itens: ItemMenu[]; linkAgendar: string }) {
   const [aberto, setAberto] = useState(false);
@@ -31,9 +32,9 @@ export default function MenuCelular({ itens, linkAgendar }: { itens: ItemMenu[];
             {i.texto}
           </a>
         ))}
-        <a href={linkAgendar} className="botao" target="_blank" rel="noopener noreferrer" onClick={() => setAberto(false)}>
+        <LinkWhatsapp href={linkAgendar} origem="menu" className="botao" onClick={() => setAberto(false)}>
           Agendar pelo WhatsApp
-        </a>
+        </LinkWhatsapp>
       </nav>
     </div>
   );

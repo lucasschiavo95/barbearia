@@ -1,18 +1,33 @@
+import Image from "next/image";
 import { site } from "@/lib/site";
 import { linkWhatsapp } from "@/lib/links";
 import StatusAberto from "./StatusAberto";
+import LinkWhatsapp from "./LinkWhatsapp";
 
 export default function Hero() {
+  const capa = site.fotoCapa;
+
   return (
-    <section id="inicio" className="hero">
+    <section id="inicio" className={`hero${capa ? " hero-com-foto" : ""}`}>
+      {capa && (
+        <Image
+          src={capa.src}
+          alt={capa.alt}
+          fill
+          priority
+          sizes="100vw"
+          className="hero-foto"
+          unoptimized={capa.src.endsWith(".svg")}
+        />
+      )}
       <div className="container hero-conteudo">
         <StatusAberto horarios={site.horarios} fuso={site.fusoHorario} />
         <h1>{site.nome}</h1>
         <p className="hero-slogan">{site.slogan}</p>
         <div className="hero-botoes">
-          <a href={linkWhatsapp(site)} className="botao" target="_blank" rel="noopener noreferrer">
+          <LinkWhatsapp href={linkWhatsapp(site)} origem="topo" className="botao">
             Agendar pelo WhatsApp
-          </a>
+          </LinkWhatsapp>
           <a href="#servicos" className="botao botao-contorno">
             Ver serviços
           </a>

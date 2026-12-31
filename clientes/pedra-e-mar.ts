@@ -34,6 +34,11 @@ export default definirCliente({
     textoBotao: "#ffffff",
   },
 
+  promocao: {
+    texto: "Toda terça: corte + barba por R$ 80",
+    mensagemWhatsapp: "Fala! Quero a promoção de terça: corte + barba por R$ 80.",
+  },
+
   servicos: [
     { nome: "Corte", descricao: "Degradê, social ou na tesoura", preco: "R$ 60", duracao: "45 min" },
     { nome: "Barba", descricao: "Toalha quente, navalha e balm", preco: "R$ 45", duracao: "30 min" },

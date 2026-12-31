@@ -113,6 +113,58 @@ main:focus {
   padding: 0.45rem 1.1rem;
 }
 
+/* ---------- Faixa de promoção ---------- */
+.promocao {
+  position: relative;
+  background: var(--cor-primaria);
+  color: var(--cor-texto-botao);
+  font-size: 0.95rem;
+}
+
+.promocao-conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  padding: 0.6rem 2.5rem;
+  text-align: center;
+}
+
+.promocao p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.promocao-link {
+  color: inherit;
+  font-weight: 700;
+  padding: 0.15rem 0.8rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.promocao-fechar {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  translate: 0 -50%;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.promocao :focus-visible {
+  outline-color: var(--cor-texto-botao);
+}
+
 /* ---------- Cabeçalho ---------- */
 .header {
   position: sticky;
@@ -252,6 +304,39 @@ main:focus {
     radial-gradient(ellipse at top, color-mix(in srgb, var(--cor-primaria) 22%, transparent), transparent 60%),
     var(--cor-fundo);
   padding: 4rem 0;
+}
+
+/* Topo com foto: a foto fica atrás, com uma camada escura para o texto continuar legível */
+.hero-com-foto {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --cor-texto: #ffffff;
+  --cor-texto-suave: #e6e6e6;
+  --cor-borda: #ffffff40;
+  color: var(--cor-texto);
+}
+
+.hero-com-foto::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #000000a6 0%, #00000080 50%, #000000bf 100%);
+}
+
+.hero-foto {
+  z-index: -2;
+  object-fit: cover;
+}
+
+.hero-com-foto .status {
+  background: #00000066;
+}
+
+.hero-com-foto .botao-contorno {
+  color: #ffffff;
+  border-color: #ffffff;
 }
 
 .hero-conteudo {
@@ -488,8 +573,10 @@ main > .secao:nth-of-type(even) :is(.servico, .depoimento, .profissional, .pergu
 }
 
 .galeria-item {
+  position: relative;
   display: block;
   width: 100%;
+  aspect-ratio: 1;
   padding: 0;
   border: 0;
   border-radius: 10px;
@@ -499,8 +586,6 @@ main > .secao:nth-of-type(even) :is(.servico, .depoimento, .profissional, .pergu
 }
 
 .galeria-item img {
-  width: 100%;
-  aspect-ratio: 1;
   object-fit: cover;
   transition: transform 0.3s;
 }
@@ -533,11 +618,14 @@ main > .secao:nth-of-type(even) :is(.servico, .depoimento, .profissional, .pergu
   margin: 0;
 }
 
-.foto-ampliada img {
+.foto-ampliada-quadro {
+  position: relative;
   width: 100%;
-  max-height: 80vh;
+  height: min(80vh, 92vw);
+}
+
+.foto-ampliada-quadro img {
   object-fit: contain;
-  border-radius: 14px 14px 0 0;
 }
 
 .foto-ampliada figcaption {

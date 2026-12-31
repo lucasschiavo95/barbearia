@@ -34,6 +34,19 @@ export default definirCliente({
     textoBotao: "#111111",
   },
 
+  fotoCapa: { src: "/clientes/navalha-de-ouro/capa.jpg", alt: "Interior da barbearia" },
+
+  // Faixa de promoção no topo. Com datas, aparece só nesse período (no fuso da barbearia):
+  // promocao: {
+  //   texto: "Semana do Pai: corte + barba por R$ 60",
+  //   mensagemWhatsapp: "Olá! Quero a promoção da Semana do Pai.",
+  //   inicio: "2027-08-02",
+  //   fim: "2027-08-08",
+  // },
+
+  // Estatísticas (visitas e cliques no WhatsApp): crie o site em umami.is e cole o "Website ID".
+  // umamiId: "00000000-0000-0000-0000-000000000000",
+
   servicos: [
     { nome: "Corte", descricao: "Tesoura ou máquina, com acabamento", preco: "R$ 45", duracao: "40 min" },
     { nome: "Barba", descricao: "Toalha quente e navalha", preco: "R$ 35", duracao: "30 min" },
