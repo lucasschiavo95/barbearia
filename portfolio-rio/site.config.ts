@@ -34,6 +34,9 @@ export const site = {
   instagram: "pedraemarbarbearia",
   telefoneExibicao: "(21) 00000-0000",
 
+  // Fuso da barbearia, usado no selo "Aberto agora". O Rio usa o mesmo de SP.
+  fusoHorario: "America/Sao_Paulo",
+
   endereco: {
     rua: "Rua Voluntários da Pátria, 999",
     bairro: "Botafogo",

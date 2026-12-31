@@ -3,27 +3,61 @@
 import { useEffect, useState } from "react";
 import { site } from "@/site.config";
 
+type Status = { aberto: boolean; texto: string };
+
+const DIAS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
 function paraMinutos(hora: string) {
   const [h, m] = hora.split(":").map(Number);
   return h * 60 + m;
 }
 
-function calcularStatus(agora: Date) {
-  const hoje = site.horarios.find((h) => h.numero === agora.getDay());
-  if (!hoje?.abre || !hoje.fecha) return { aberto: false, texto: "Fechado hoje" };
-
-  const minutos = agora.getHours() * 60 + agora.getMinutes();
-  const abre = paraMinutos(hoje.abre);
-  const fecha = paraMinutos(hoje.fecha);
-
-  if (minutos < abre) return { aberto: false, texto: `Abre hoje às ${hoje.abre}` };
-  if (minutos >= fecha) return { aberto: false, texto: "Fechado agora" };
-  return { aberto: true, texto: `Aberto agora · até ${hoje.fecha}` };
+// Dia da semana e minutos do dia no fuso da barbearia,
+// qualquer que seja o fuso de quem visita o site.
+function agoraNaBarbearia(data: Date) {
+  const partes = new Intl.DateTimeFormat("en-US", {
+    timeZone: site.fusoHorario,
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(data);
+  const valor = (tipo: string) => partes.find((p) => p.type === tipo)?.value ?? "";
+  return {
+    dia: DIAS_EN.indexOf(valor("weekday")),
+    minutos: Number(valor("hour")) * 60 + Number(valor("minute")),
+  };
 }
 
-// Calculado no navegador para usar o horário de quem está visitando.
+function proximaAbertura(dia: number) {
+  for (let i = 1; i <= 7; i++) {
+    const h = site.horarios.find((x) => x.numero === (dia + i) % 7);
+    if (h?.abre && h.fecha) {
+      const quando = i === 1 ? "amanhã" : h.dia.toLowerCase();
+      return `abre ${quando} às ${h.abre}`;
+    }
+  }
+  return null;
+}
+
+function calcularStatus(data: Date): Status {
+  const { dia, minutos } = agoraNaBarbearia(data);
+  const hoje = site.horarios.find((h) => h.numero === dia);
+
+  if (hoje?.abre && hoje.fecha) {
+    const abre = paraMinutos(hoje.abre);
+    const fecha = paraMinutos(hoje.fecha);
+    if (minutos < abre) return { aberto: false, texto: `Abre hoje às ${hoje.abre}` };
+    if (minutos < fecha) return { aberto: true, texto: `Aberto agora · até ${hoje.fecha}` };
+  }
+
+  const proxima = proximaAbertura(dia);
+  return { aberto: false, texto: proxima ? `Fechado · ${proxima}` : "Fechado" };
+}
+
+// Calculado no navegador, para refletir a hora atual.
 export default function StatusAberto() {
-  const [status, setStatus] = useState<{ aberto: boolean; texto: string } | null>(null);
+  const [status, setStatus] = useState<Status | null>(null);
 
   useEffect(() => {
     const atualizar = () => setStatus(calcularStatus(new Date()));

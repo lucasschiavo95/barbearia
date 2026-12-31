@@ -31,6 +31,9 @@ export const site = {
   instagram: "navalhadeouro",
   telefoneExibicao: "(11) 99999-8888",
 
+  // Fuso da barbearia, usado no selo "Aberto agora". O Rio usa o mesmo de SP.
+  fusoHorario: "America/Sao_Paulo",
+
   endereco: {
     rua: "Rua das Palmeiras, 123",
     bairro: "Centro",
