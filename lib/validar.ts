@@ -1,5 +1,5 @@
-import { DIAS, NOME_DIA, type Cliente } from "./tipos";
 import { paraMinutos } from "./horario";
+import { type Cliente, DIAS, NOME_DIA } from "./tipos";
 
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const COR = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
@@ -31,11 +31,13 @@ export function validarCliente(c: Cliente): string[] {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.slug)) erro(`slug "${c.slug}" deve ter só letras minúsculas, números e hífens`);
   if (!c.nome.trim()) erro("nome vazio");
   if (!/^\d{12,13}$/.test(c.whatsapp)) erro(`whatsapp "${c.whatsapp}" deve ter só dígitos, com DDI e DDD (ex.: 5521999998888)`);
-  if (c.instagram !== undefined && !/^[A-Za-z0-9._]{1,30}$/.test(c.instagram)) erro(`instagram "${c.instagram}" inválido (sem @ e sem link)`);
+  if (c.instagram !== undefined && !/^[A-Za-z0-9._]{1,30}$/.test(c.instagram))
+    erro(`instagram "${c.instagram}" inválido (sem @ e sem link)`);
   if (!fusoValido(c.fusoHorario)) erro(`fusoHorario "${c.fusoHorario}" não existe (ex.: America/Sao_Paulo)`);
   if (!/^\d{5}-\d{3}$/.test(c.endereco.cep)) erro(`CEP "${c.endereco.cep}" deve estar no formato 00000-000`);
   if (!/^[A-Z]{2}$/.test(c.endereco.estado)) erro(`estado "${c.endereco.estado}" deve ser a sigla (ex.: RJ)`);
-  if (c.url !== undefined && !/^https:\/\/[^\s/]+[^\s]*[^/\s]$/.test(c.url)) erro(`url "${c.url}" deve começar com https:// e não terminar com /`);
+  if (c.url !== undefined && !/^https:\/\/[^\s/]+[^\s]*[^/\s]$/.test(c.url))
+    erro(`url "${c.url}" deve começar com https:// e não terminar com /`);
 
   for (const [nome, valor] of Object.entries(c.cores)) {
     if (!COR.test(valor)) erro(`cor "${nome}" = "${valor}" deve ser hexadecimal (ex.: #c9a227)`);
@@ -78,7 +80,10 @@ export function validarCliente(c: Cliente): string[] {
     const { texto, inicio, fim } = c.promocao;
     if (!texto.trim()) erro("promoção sem texto");
     if (texto.length > 90) erro(`texto da promoção tem ${texto.length} caracteres; use até 90 para caber no celular`);
-    for (const [nome, data] of [["inicio", inicio], ["fim", fim]] as const) {
+    for (const [nome, data] of [
+      ["inicio", inicio],
+      ["fim", fim],
+    ] as const) {
       if (data !== undefined && !dataValida(data)) erro(`promoção: ${nome} "${data}" deve ser uma data AAAA-MM-DD`);
     }
     if (inicio && fim && inicio > fim) erro(`promoção: inicio (${inicio}) depois do fim (${fim})`);

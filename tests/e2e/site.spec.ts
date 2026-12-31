@@ -1,11 +1,15 @@
-import { expect, test, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
 
 // O Google Maps não é carregado nos testes: só conferimos que o iframe é criado.
 test.beforeEach(async ({ page }) => {
   await page.route(/google\.com/, (rota) => rota.abort());
 });
 
-const ehCelular = (page: Page) => (page.viewportSize()?.width ?? 1000) < 760;
+const largura = (page: Page) => page.viewportSize()?.width ?? 1000;
+const ehCelular = (page: Page) => largura(page) < 760;
+// Até 900 px (celular e tablet em pé) o cabeçalho mostra o botão de menu no lugar dos links.
+const temMenuCelular = (page: Page) => largura(page) <= 900;
 
 test("carrega sem erros de JavaScript", async ({ page }) => {
   const erros: string[] = [];
@@ -43,9 +47,9 @@ test("links de WhatsApp têm número e mensagem; o de cada serviço cita o servi
 
 test("links externos abrem em nova aba com noopener", async ({ page }) => {
   await page.goto("/");
-  const externos = await page.locator('a[href^="http"]').evaluateAll((as) =>
-    as.map((a) => ({ alvo: (a as HTMLAnchorElement).target, rel: (a as HTMLAnchorElement).rel })),
-  );
+  const externos = await page
+    .locator('a[href^="http"]')
+    .evaluateAll((as) => as.map((a) => ({ alvo: (a as HTMLAnchorElement).target, rel: (a as HTMLAnchorElement).rel })));
   for (const e of externos) {
     expect(e.alvo).toBe("_blank");
     expect(e.rel).toContain("noopener");
@@ -112,7 +116,7 @@ test("perguntas frequentes abrem e fecham", async ({ page }) => {
 });
 
 test("menu do celular abre, navega e fecha", async ({ page }) => {
-  test.skip(!ehCelular(page), "só no celular");
+  test.skip(!temMenuCelular(page), "só com o menu de celular");
   await page.goto("/");
   const botao = page.getByRole("button", { name: "Abrir menu" });
   await expect(page.locator(".nav")).toBeHidden();
@@ -191,7 +195,7 @@ test("sem umamiId, nenhum script de estatística é carregado", async ({ page })
   page.on("request", (r) => pedidos.push(r.url()));
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const temId = await page.locator('script[data-website-id]').count();
+  const temId = await page.locator("script[data-website-id]").count();
   test.skip(temId > 0, "este cliente tem Umami configurado");
   expect(pedidos.filter((u) => u.includes("umami"))).toEqual([]);
 });
@@ -231,4 +235,72 @@ test("fotos otimizadas são entregues em formato leve", async ({ page, request }
   const resposta = await request.get(src, { headers: { accept: "image/avif,image/webp,*/*" } });
   expect(resposta.ok()).toBe(true);
   expect(resposta.headers()["content-type"]).toMatch(/image\/(avif|webp)/);
+});
+
+test("a tela não pula enquanto carrega", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(500);
+  // Soma dos deslocamentos de layout (CLS). O Google considera bom abaixo de 0,1.
+  const cls = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        let total = 0;
+        new PerformanceObserver((lista) => {
+          for (const e of lista.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+            if (!e.hadRecentInput) total += e.value;
+          }
+        }).observe({ type: "layout-shift", buffered: true });
+        setTimeout(() => resolve(total), 200);
+      }),
+  );
+  expect(cls).toBeLessThan(0.02);
+});
+
+test("botões de toque têm pelo menos 44 px", async ({ page }) => {
+  test.skip(!temMenuCelular(page), "área de toque só importa no celular e no tablet");
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const pequenos = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        'a[href*="wa.me"], .promocao a, .promocao button, .menu-botao, .footer-links a, .logo, .endereco a',
+      ),
+    ]
+      .filter((e) => e.offsetParent !== null || getComputedStyle(e).position === "fixed")
+      .map((e) => ({ texto: (e.textContent || e.getAttribute("aria-label") || "").trim(), caixa: e.getBoundingClientRect() }))
+      .filter(({ caixa }) => caixa.height < 44 || caixa.width < 44)
+      .map(({ texto, caixa }) => `${texto} (${Math.round(caixa.width)}x${Math.round(caixa.height)})`),
+  );
+  expect(pequenos).toEqual([]);
+});
+
+test("cabeçalho cabe em uma linha em qualquer largura", async ({ page }) => {
+  test.skip(ehCelular(page) || temMenuCelular(page), "confere várias larguras a partir do computador");
+  for (const w of [768, 900, 901, 1024, 1280]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await page.goto("/");
+    // Conta em quantas linhas o texto de cada item quebrou (o cabeçalho tem altura mínima, então medir a altura não basta).
+    const quebrados = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>(".logo, .nav a")]
+        .filter((e) => e.offsetParent !== null)
+        .filter((e) => {
+          const r = document.createRange();
+          r.selectNodeContents(e);
+          return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size > 1;
+        })
+        .map((e) => e.textContent),
+    );
+    expect(quebrados, `itens em mais de uma linha em ${w}px`).toEqual([]);
+    const rolagem = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(rolagem, `rolagem lateral em ${w}px`).toBe(false);
+  }
+});
+
+test("sem problemas de acessibilidade detectáveis (axe)", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const resultado = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  const problemas = resultado.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+  expect(problemas).toEqual([]);
 });

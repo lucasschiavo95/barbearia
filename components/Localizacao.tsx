@@ -1,9 +1,9 @@
-import { site } from "@/lib/site";
 import { linkComoChegar, linkMapaEmbutido, linkWhatsapp } from "@/lib/links";
+import { site } from "@/lib/site";
 import type { Pagamento } from "@/lib/tipos";
-import TabelaHorarios from "./TabelaHorarios";
-import Mapa from "./Mapa";
 import LinkWhatsapp from "./LinkWhatsapp";
+import Mapa from "./Mapa";
+import TabelaHorarios from "./TabelaHorarios";
 
 const NOME_PAGAMENTO: Record<Pagamento, string> = {
   pix: "Pix",

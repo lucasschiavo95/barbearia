@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatarDia, momentoNoFuso, ORDEM_TABELA } from "@/lib/horario";
-import { NOME_DIA, type DiaSemana, type Horarios } from "@/lib/tipos";
+import { type DiaSemana, type Horarios, NOME_DIA } from "@/lib/tipos";
 
 // Tabela de horários com o dia de hoje (no fuso da barbearia) destacado.
 export default function TabelaHorarios({ horarios, fuso }: { horarios: Horarios; fuso: string }) {

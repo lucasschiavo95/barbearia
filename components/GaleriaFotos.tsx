@@ -46,18 +46,13 @@ export default function GaleriaFotos({ fotos }: { fotos: readonly Foto[] }) {
         {fotos.map((f, i) => (
           <li key={f.src}>
             <button type="button" className="galeria-item" onClick={() => abrir(i)} aria-label={`Ampliar: ${f.alt}`}>
-              <Image
-                src={f.src}
-                alt={f.alt}
-                fill
-                sizes="(max-width: 760px) 50vw, 360px"
-                unoptimized={semOtimizar(f.src)}
-              />
+              <Image src={f.src} alt={f.alt} fill sizes="(max-width: 760px) 50vw, 360px" unoptimized={semOtimizar(f.src)} />
             </button>
           </li>
         ))}
       </ul>
 
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: o clique no fundo escuro fecha; no teclado, o Esc do próprio <dialog> já fecha */}
       <dialog
         ref={dialogo}
         className="foto-ampliada"
@@ -67,10 +62,19 @@ export default function GaleriaFotos({ fotos }: { fotos: readonly Foto[] }) {
         {foto && (
           <figure>
             <div className="foto-ampliada-quadro">
-              <Image src={foto.src} alt={foto.alt} fill sizes="(max-width: 980px) 92vw, 900px" unoptimized={semOtimizar(foto.src)} />
+              <Image
+                src={foto.src}
+                alt={foto.alt}
+                fill
+                sizes="(max-width: 980px) 92vw, 900px"
+                unoptimized={semOtimizar(foto.src)}
+              />
             </div>
             <figcaption>
-              {foto.alt} <span className="foto-contador">{(atual ?? 0) + 1} de {fotos.length}</span>
+              {foto.alt}{" "}
+              <span className="foto-contador">
+                {(atual ?? 0) + 1} de {fotos.length}
+              </span>
             </figcaption>
           </figure>
         )}

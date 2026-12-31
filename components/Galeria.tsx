@@ -1,5 +1,5 @@
-import { site } from "@/lib/site";
 import { linkInstagram } from "@/lib/links";
+import { site } from "@/lib/site";
 import GaleriaFotos from "./GaleriaFotos";
 
 export default function Galeria() {

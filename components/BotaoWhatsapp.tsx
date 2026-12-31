@@ -1,5 +1,5 @@
-import { site } from "@/lib/site";
 import { linkWhatsapp } from "@/lib/links";
+import { site } from "@/lib/site";
 import LinkWhatsapp from "./LinkWhatsapp";
 
 // Botão flutuante que fica sempre visível no canto da tela.

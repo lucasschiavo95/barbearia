@@ -57,6 +57,7 @@ export default definirCliente({
   ],
 
   // [] = fechado. Dois períodos = pausa para almoço.
+  // biome-ignore format: uma linha por dia fica mais fácil de ler e editar
   horarios: {
     segunda: [],
     terca: [["09:00", "12:00"], ["13:00", "19:00"]],
@@ -85,7 +86,10 @@ export default definirCliente({
   pagamentos: ["pix", "credito", "debito", "dinheiro"],
 
   perguntas: [
-    { pergunta: "Preciso agendar?", resposta: "Recomendamos agendar pelo WhatsApp, mas atendemos por ordem de chegada quando há horário livre." },
+    {
+      pergunta: "Preciso agendar?",
+      resposta: "Recomendamos agendar pelo WhatsApp, mas atendemos por ordem de chegada quando há horário livre.",
+    },
     { pergunta: "Quais formas de pagamento vocês aceitam?", resposta: "Pix, cartão de crédito e débito, e dinheiro." },
   ],
 

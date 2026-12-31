@@ -1,5 +1,5 @@
-import { site } from "@/lib/site";
 import { linkWhatsapp, mensagemServico } from "@/lib/links";
+import { site } from "@/lib/site";
 import LinkWhatsapp from "./LinkWhatsapp";
 
 export default function Servicos() {

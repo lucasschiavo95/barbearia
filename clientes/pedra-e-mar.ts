@@ -84,7 +84,10 @@ export default definirCliente({
   pagamentos: ["pix", "credito", "debito", "dinheiro"],
 
   perguntas: [
-    { pergunta: "Preciso agendar?", resposta: "É melhor agendar pelo WhatsApp, principalmente no fim de semana. Se tiver cadeira livre, atendemos na hora." },
+    {
+      pergunta: "Preciso agendar?",
+      resposta: "É melhor agendar pelo WhatsApp, principalmente no fim de semana. Se tiver cadeira livre, atendemos na hora.",
+    },
     { pergunta: "Tem onde estacionar?", resposta: "Tem estacionamento rotativo na rua e um estacionamento pago a uma quadra." },
     { pergunta: "Corta cabelo de criança?", resposta: "Sim! Corte infantil para até 12 anos, com toda a paciência." },
     { pergunta: "Quais formas de pagamento vocês aceitam?", resposta: "Pix, cartão de crédito e débito, e dinheiro." },

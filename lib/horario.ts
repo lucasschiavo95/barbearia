@@ -1,8 +1,6 @@
-import { DIAS, NOME_DIA, type DiaSemana, type Horarios, type Intervalo } from "./tipos";
+import { DIAS, type DiaSemana, type Horarios, type Intervalo, NOME_DIA } from "./tipos";
 
-export type Status =
-  | { tipo: "aberto"; texto: string; fecha: string; fechaEmBreve: boolean }
-  | { tipo: "fechado"; texto: string };
+export type Status = { tipo: "aberto"; texto: string; fecha: string; fechaEmBreve: boolean } | { tipo: "fechado"; texto: string };
 
 /** Minutos antes de fechar em que o selo passa a avisar. */
 const AVISO_FECHAMENTO_MIN = 30;

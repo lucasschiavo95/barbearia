@@ -66,9 +66,9 @@ No Windows (PowerShell): `$env:CLIENTE="navalha-de-ouro"; npm run dev`
 
 ## Fazer o site de um cliente novo
 
-1. Copie `clientes/navalha-de-ouro.ts` para `clientes/<slug>.ts` (ex.: `clientes/barbearia-do-joao.ts`) e troque tudo: `slug`, nome, WhatsApp, endereço, cores, serviços, horários, fotos e depoimentos. O editor completa e confere os campos para você.
+1. Copie `clientes/navalha-de-ouro.ts` para `clientes/<slug>.ts` (ex.: `clientes/barbearia-do-joao.ts`) **e a pasta `public/clientes/navalha-de-ouro/` para `public/clientes/<slug>/`**, para o site já funcionar com o ícone e as fotos provisórias. No arquivo novo, troque tudo: `slug`, nome, WhatsApp, endereço, cores, serviços, horários, fotos e depoimentos. O editor completa e confere os campos para você.
 2. Registre o cliente em [`clientes/index.ts`](clientes/index.ts).
-3. Coloque o ícone em `public/clientes/<slug>/icon.svg` e as fotos em `public/clientes/<slug>/galeria/`.
+3. Troque, na pasta copiada, o ícone (`icon.svg`), a capa e as fotos da galeria (`galeria/`) pelas do cliente, e ajuste os caminhos `/clientes/<slug>/...` no arquivo de configuração.
 4. Rode `npm run validar`. Ele aponta erros comuns, como WhatsApp com parênteses, hora escrita "9h", fuso inexistente, foto faltando ou cor com pouco contraste.
 5. Acrescente o slug na lista `cliente:` de [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
@@ -101,13 +101,22 @@ Cada cliente é um projeto separado na Vercel, todos a partir deste mesmo reposi
 ## Testes
 
 ```bash
+npm run lint        # confere o código e a formatação (Biome)
+npm run formatar    # corrige a formatação e o que der para corrigir sozinho
 npm run typecheck   # checagem de tipos
 npm test            # testes unitários: horários, links e validação de todos os clientes
 npm run build       # compila o site (do CLIENTE escolhido)
-npm run test:e2e    # testes no navegador (computador e celular), contra o site compilado
+npm run test:e2e    # testes no navegador, contra o site compilado
 ```
 
-Na primeira vez, os testes no navegador pedem `npx playwright install chromium`. No GitHub, tudo isso roda sozinho a cada push (aba **Actions**), para cada cliente.
+Os testes no navegador rodam como **computador**, **celular** e **tablet** e conferem, entre outras coisas:
+- o caminho até o WhatsApp, o menu, a galeria e o mapa;
+- que a tela não "pula" enquanto carrega;
+- que os botões têm pelo menos 44 px para o dedo;
+- que o cabeçalho cabe numa linha de 768 a 1280 px;
+- acessibilidade automática com o [axe](https://github.com/dequelabs/axe-core).
+
+Na primeira vez, eles pedem `npx playwright install chromium`. No GitHub, tudo isso roda sozinho a cada push (aba **Actions**), para cada cliente, e também no **Safari do iPhone**. Para rodar o Safari no seu computador: `npx playwright install webkit` e depois `WEBKIT=1 npm run test:e2e`.
 
 ## Estrutura
 
@@ -119,4 +128,9 @@ app/            página, layout, imagem de prévia, sitemap e robots
 public/clientes/<slug>/   ícone e fotos de cada cliente
 tests/unit/     testes unitários (Vitest)
 tests/e2e/      testes no navegador (Playwright)
+docs/           imagens deste README
 ```
+
+## Licença
+
+Código público só para consulta: todos os direitos reservados. Veja [LICENSE](LICENSE).

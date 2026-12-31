@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { clientes, CLIENTE_PADRAO } from "@/clientes";
-import { validarCliente } from "@/lib/validar";
+import { CLIENTE_PADRAO, clientes } from "@/clientes";
 import type { Cliente } from "@/lib/tipos";
+import { validarCliente } from "@/lib/validar";
 
 const publico = (caminho: string) => join(__dirname, "..", "..", "public", caminho);
 
@@ -61,14 +61,22 @@ describe("validarCliente pega erros comuns", () => {
   it("serviço repetido", () => expect(com({ servicos: [base.servicos[0], base.servicos[0]] })).toMatch(/repetido/));
   it("foto fora da pasta do cliente", () =>
     expect(com({ galeria: [{ src: "/galeria/foto.jpg", alt: "x" }] })).toMatch(/public\/clientes/));
-  it("foto sem descrição", () =>
-    expect(com({ galeria: [{ src: `/clientes/${base.slug}/a.jpg`, alt: " " }] })).toMatch(/alt/));
-  it("hora mal escrita", () =>
-    expect(com({ horarios: { ...base.horarios, terca: [["9h", "19h"]] } })).toMatch(/HH:MM/));
+  it("foto sem descrição", () => expect(com({ galeria: [{ src: `/clientes/${base.slug}/a.jpg`, alt: " " }] })).toMatch(/alt/));
+  it("hora mal escrita", () => expect(com({ horarios: { ...base.horarios, terca: [["9h", "19h"]] } })).toMatch(/HH:MM/));
   it("abre depois de fechar", () =>
     expect(com({ horarios: { ...base.horarios, terca: [["19:00", "09:00"]] } })).toMatch(/antes de fecha/));
   it("períodos sobrepostos", () =>
-    expect(com({ horarios: { ...base.horarios, terca: [["09:00", "13:00"], ["12:00", "18:00"]] } })).toMatch(/sobrepostos/));
+    expect(
+      com({
+        horarios: {
+          ...base.horarios,
+          terca: [
+            ["09:00", "13:00"],
+            ["12:00", "18:00"],
+          ],
+        },
+      }),
+    ).toMatch(/sobrepostos/));
   it("foto de outro site", () =>
     expect(com({ galeria: [{ src: "https://exemplo.com/foto.jpg", alt: "x" }] })).toMatch(/public\/clientes/));
   it("foto em formato não suportado", () =>

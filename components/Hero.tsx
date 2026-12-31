@@ -1,8 +1,8 @@
 import Image from "next/image";
-import { site } from "@/lib/site";
 import { linkWhatsapp } from "@/lib/links";
-import StatusAberto from "./StatusAberto";
+import { site } from "@/lib/site";
 import LinkWhatsapp from "./LinkWhatsapp";
+import StatusAberto from "./StatusAberto";
 
 export default function Hero() {
   const capa = site.fotoCapa;

@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import type { CSSProperties, ReactNode } from "react";
-import Script from "next/script";
 import { Inter, Playfair_Display } from "next/font/google";
-import { site, urlDoSite } from "@/lib/site";
+import Script from "next/script";
+import type { CSSProperties, ReactNode } from "react";
 import { horariosSchemaOrg } from "@/lib/horario";
 import { linkComoChegar, linkInstagram } from "@/lib/links";
+import { site, urlDoSite } from "@/lib/site";
 import "./globals.css";
 
 const fonteTexto = Inter({ subsets: ["latin"], variable: "--fonte-texto", display: "swap" });
@@ -102,7 +102,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         )}
         <script
           type="application/ld+json"
-          // JSON.stringify não escapa "</script>"; o replace impede que um texto da configuração feche a tag.
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD precisa ir como texto. JSON.stringify não escapa "</script>"; o replace impede que um texto da configuração feche a tag.
           dangerouslySetInnerHTML={{ __html: JSON.stringify(dadosEstruturados).replace(/</g, "\\u003c") }}
         />
       </body>

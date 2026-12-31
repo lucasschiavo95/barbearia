@@ -1,7 +1,7 @@
-import { site } from "@/lib/site";
 import { linkWhatsapp } from "@/lib/links";
-import MenuCelular from "./MenuCelular";
+import { site } from "@/lib/site";
 import LinkWhatsapp from "./LinkWhatsapp";
+import MenuCelular from "./MenuCelular";
 
 export type ItemMenu = { href: string; texto: string };
 

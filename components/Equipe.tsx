@@ -1,5 +1,5 @@
-import { site } from "@/lib/site";
 import { linkInstagram } from "@/lib/links";
+import { site } from "@/lib/site";
 
 function iniciais(nome: string) {
   return nome

@@ -10,8 +10,14 @@ const em = (iso: string) => new Date(`${iso}-03:00`);
 const comAlmoco: Horarios = {
   domingo: [],
   segunda: [],
-  terca: [["09:00", "12:00"], ["13:00", "19:00"]],
-  quarta: [["09:00", "12:00"], ["13:00", "19:00"]],
+  terca: [
+    ["09:00", "12:00"],
+    ["13:00", "19:00"],
+  ],
+  quarta: [
+    ["09:00", "12:00"],
+    ["13:00", "19:00"],
+  ],
   quinta: [["09:00", "19:00"]],
   sexta: [["09:00", "19:00"]],
   sabado: [["08:00", "17:00"]],
@@ -71,7 +77,15 @@ describe("calcularStatus", () => {
   });
 
   it("aberto um único dia: depois de fechar, a próxima abertura é daqui a 7 dias", () => {
-    const soTerca: Horarios = { domingo: [], segunda: [], terca: [["10:00", "18:00"]], quarta: [], quinta: [], sexta: [], sabado: [] };
+    const soTerca: Horarios = {
+      domingo: [],
+      segunda: [],
+      terca: [["10:00", "18:00"]],
+      quarta: [],
+      quinta: [],
+      sexta: [],
+      sabado: [],
+    };
     expect(calcularStatus(soTerca, RIO, em("2026-12-29T19:00:00")).texto).toBe("Fechado · abre terça às 10:00");
   });
 
@@ -86,7 +100,12 @@ describe("formatarDia", () => {
   it("fechado", () => expect(formatarDia([])).toBe("Fechado"));
   it("um período", () => expect(formatarDia([["09:00", "19:00"]])).toBe("09:00 às 19:00"));
   it("com almoço", () =>
-    expect(formatarDia([["09:00", "12:00"], ["13:00", "19:00"]])).toBe("09:00 às 12:00 e 13:00 às 19:00"));
+    expect(
+      formatarDia([
+        ["09:00", "12:00"],
+        ["13:00", "19:00"],
+      ]),
+    ).toBe("09:00 às 12:00 e 13:00 às 19:00"));
 });
 
 describe("tabela e dados para o Google", () => {

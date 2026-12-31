@@ -16,6 +16,9 @@ export default defineConfig({
   projects: [
     { name: "computador", use: { ...devices["Desktop Chrome"] } },
     { name: "celular", use: { ...devices["Pixel 7"] } },
+    { name: "tablet", use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 1024 }, hasTouch: true } },
+    // Safari do iPhone: roda no CI, ou aqui com WEBKIT=1 depois de "npx playwright install webkit".
+    ...(process.env.CI || process.env.WEBKIT ? [{ name: "iphone", use: { ...devices["iPhone 13"] } }] : []),
   ],
   webServer: {
     command: `npx next start -p ${porta}`,

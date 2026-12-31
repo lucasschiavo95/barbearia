@@ -1,6 +1,6 @@
-import { clientes, CLIENTE_PADRAO } from "@/clientes";
-import { validarCliente } from "./validar";
+import { CLIENTE_PADRAO, clientes } from "@/clientes";
 import type { Cliente } from "./tipos";
+import { validarCliente } from "./validar";
 
 /** Encontra o cliente pelo slug, falhando com uma mensagem clara se não existir ou tiver erro. */
 export function carregarCliente(slug: string): Cliente {

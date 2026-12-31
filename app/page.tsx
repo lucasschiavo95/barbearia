@@ -1,16 +1,16 @@
-import Header from "@/components/Header";
-import FaixaPromocao from "@/components/FaixaPromocao";
-import { site } from "@/lib/site";
-import { linkWhatsapp } from "@/lib/links";
-import Hero from "@/components/Hero";
-import Servicos from "@/components/Servicos";
-import Equipe from "@/components/Equipe";
-import Galeria from "@/components/Galeria";
-import Depoimentos from "@/components/Depoimentos";
-import Perguntas from "@/components/Perguntas";
-import Localizacao from "@/components/Localizacao";
-import Footer from "@/components/Footer";
 import BotaoWhatsapp from "@/components/BotaoWhatsapp";
+import Depoimentos from "@/components/Depoimentos";
+import Equipe from "@/components/Equipe";
+import FaixaPromocao from "@/components/FaixaPromocao";
+import Footer from "@/components/Footer";
+import Galeria from "@/components/Galeria";
+import Header from "@/components/Header";
+import Hero from "@/components/Hero";
+import Localizacao from "@/components/Localizacao";
+import Perguntas from "@/components/Perguntas";
+import Servicos from "@/components/Servicos";
+import { linkWhatsapp } from "@/lib/links";
+import { site } from "@/lib/site";
 
 export default function Home() {
   return (

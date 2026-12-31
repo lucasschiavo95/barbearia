@@ -96,7 +96,9 @@ main:focus {
   text-align: center;
   border: 2px solid var(--cor-primaria);
   cursor: pointer;
-  transition: transform 0.15s, opacity 0.15s;
+  transition:
+    transform 0.15s,
+    opacity 0.15s;
 }
 
 .botao:hover {
@@ -127,7 +129,7 @@ main:focus {
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.35rem 1rem;
-  padding: 0.6rem 2.5rem;
+  padding: 0.25rem 3rem 0.25rem 1rem; /* à direita, espaço para o botão de fechar */
   text-align: center;
 }
 
@@ -139,7 +141,10 @@ main:focus {
 .promocao-link {
   color: inherit;
   font-weight: 700;
-  padding: 0.15rem 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
   border: 1.5px solid currentColor;
   border-radius: 999px;
   text-decoration: none;
@@ -150,8 +155,8 @@ main:focus {
   top: 50%;
   right: 0.5rem;
   translate: 0 -50%;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -184,6 +189,10 @@ main:focus {
 }
 
 .logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
   font-family: var(--fonte-titulo), Georgia, serif;
   font-size: 1.15rem;
   font-weight: 700;
@@ -198,6 +207,7 @@ main:focus {
 }
 
 .nav a:not(.botao) {
+  white-space: nowrap;
   color: var(--cor-texto-suave);
   text-decoration: none;
 }
@@ -231,7 +241,9 @@ main:focus {
   height: 2px;
   background: currentColor;
   border-radius: 2px;
-  transition: transform 0.2s, background 0.2s;
+  transition:
+    transform 0.2s,
+    background 0.2s;
 }
 
 .menu-icone {
@@ -301,8 +313,7 @@ main:focus {
   align-items: center;
   text-align: center;
   background:
-    radial-gradient(ellipse at top, color-mix(in srgb, var(--cor-primaria) 22%, transparent), transparent 60%),
-    var(--cor-fundo);
+    radial-gradient(ellipse at top, color-mix(in srgb, var(--cor-primaria) 22%, transparent), transparent 60%), var(--cor-fundo);
   padding: 4rem 0;
 }
 
@@ -483,7 +494,7 @@ main > .secao:nth-of-type(even) :is(.servico, .depoimento, .profissional, .pergu
 
 .selo-destaque {
   font-family: var(--fonte-texto), sans-serif;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -520,7 +531,14 @@ main > .secao:nth-of-type(even) :is(.servico, .depoimento, .profissional, .pergu
 .servico-link {
   font-size: 0.9rem;
   font-weight: 600;
-  padding: 0.25rem 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.25rem;
+  /* a área de toque cresce para fora, sem aumentar o cartão */
+  margin: -0.4rem -0.25rem;
 }
 
 /* ---------- Equipe ---------- */
@@ -753,6 +771,12 @@ main > .secao:nth-of-type(even) :is(.servico, .depoimento, .profissional, .pergu
   margin-bottom: 1.25rem;
 }
 
+.endereco a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 .horarios {
   width: 100%;
   border-collapse: collapse;
@@ -856,9 +880,15 @@ main > .secao:nth-of-type(even) :is(.servico, .depoimento, .profissional, .pergu
   gap: 1.25rem;
 }
 
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
+}
+
 .aviso-portfolio {
   font-size: 0.8rem;
-  opacity: 0.85;
 }
 
 /* ---------- WhatsApp flutuante ---------- */
@@ -872,7 +902,8 @@ main > .secao:nth-of-type(even) :is(.servico, .depoimento, .profissional, .pergu
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #25d366;
+  /* verde do WhatsApp um pouco mais escuro: o ícone branco precisa de contraste 3:1 */
+  background: #189d4a;
   color: #fff;
   box-shadow: 0 6px 20px #0004;
   transition: transform 0.15s;
@@ -883,7 +914,7 @@ main > .secao:nth-of-type(even) :is(.servico, .depoimento, .profissional, .pergu
 }
 
 /* ---------- Celular ---------- */
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .nav {
     display: none;
   }
@@ -891,7 +922,9 @@ main > .secao:nth-of-type(even) :is(.servico, .depoimento, .profissional, .pergu
   .menu-celular {
     display: block;
   }
+}
 
+@media (max-width: 760px) {
   .localizacao {
     grid-template-columns: 1fr;
   }
@@ -922,7 +955,9 @@ main > .secao:nth-of-type(even) :is(.servico, .depoimento, .profissional, .pergu
   *,
   *::before,
   *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: precisa vencer qualquer animação, para quem pediu menos movimento */
     transition: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: idem */
     animation: none !important;
   }
 }
