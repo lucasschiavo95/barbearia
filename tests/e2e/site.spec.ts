@@ -299,13 +299,18 @@ test("cabeçalho cabe em uma linha em qualquer largura", async ({ page }) => {
   }
 });
 
-test("sem problemas de acessibilidade detectáveis (axe)", async ({ page }) => {
-  await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  const resultado = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  const problemas = resultado.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
-  expect(problemas).toEqual([]);
-});
+for (const [pagina, endereco] of [
+  ["página inicial", "/"],
+  ["página não encontrada", "/pagina-que-nao-existe"],
+] as const) {
+  test(`sem problemas de acessibilidade detectáveis (axe): ${pagina}`, async ({ page }) => {
+    await page.goto(endereco);
+    await page.waitForLoadState("networkidle");
+    const resultado = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    const problemas = resultado.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+    expect(problemas).toEqual([]);
+  });
+}
 
 const cliente = carregarCliente(process.env.CLIENTE ?? CLIENTE_PADRAO);
 

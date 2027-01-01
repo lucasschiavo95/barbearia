@@ -53,7 +53,7 @@ export function excecaoDoDia(excecoes: readonly Excecao[] | undefined, data: str
 }
 
 /** Horário que vale numa data: o da exceção, se houver, senão o do dia da semana. */
-export function horarioDoDia(horarios: Horarios, excecoes: readonly Excecao[] | undefined, data: string, dia: DiaSemana) {
+function horarioDoDia(horarios: Horarios, excecoes: readonly Excecao[] | undefined, data: string, dia: DiaSemana) {
   return excecaoDoDia(excecoes, data)?.horario ?? horarios[dia];
 }
 

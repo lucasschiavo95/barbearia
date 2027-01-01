@@ -5,7 +5,7 @@ import MenuCelular from "./MenuCelular";
 
 export type ItemMenu = { href: string; texto: string };
 
-export function itensMenu(): ItemMenu[] {
+function itensMenu(): ItemMenu[] {
   return [
     { href: "#servicos", texto: "Serviços" },
     ...(site.equipe?.length ? [{ href: "#equipe", texto: "Equipe" }] : []),
