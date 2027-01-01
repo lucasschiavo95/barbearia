@@ -12,7 +12,7 @@ jobs:
     name: Tipos e testes unitários
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -36,7 +36,7 @@ jobs:
     outputs:
       lista: ${{ steps.listar.outputs.lista }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Um cliente por arquivo em clientes/ (o teste de cadastro garante que o slug é o nome do arquivo).
       - id: listar
         run: echo "lista=$(ls clientes/*.ts | xargs -n1 basename -s .ts | grep -vx index | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
@@ -52,7 +52,7 @@ jobs:
     env:
       CLIENTE: ${{ matrix.cliente }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
