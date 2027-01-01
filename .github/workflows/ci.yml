@@ -12,8 +12,8 @@ jobs:
     name: Tipos e testes unitários
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -36,7 +36,7 @@ jobs:
     outputs:
       lista: ${{ steps.listar.outputs.lista }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Um cliente por arquivo em clientes/ (o teste de cadastro garante que o slug é o nome do arquivo).
       - id: listar
         run: echo "lista=$(ls clientes/*.ts | xargs -n1 basename -s .ts | grep -vx index | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
@@ -52,8 +52,8 @@ jobs:
     env:
       CLIENTE: ${{ matrix.cliente }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -64,7 +64,7 @@ jobs:
       # Se um teste falhar (inclusive os de aparência, com a imagem esperada, a recebida e a diferença),
       # os arquivos ficam para baixar na página da execução.
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: resultado-testes-${{ matrix.cliente }}
           path: test-results/
