@@ -17,7 +17,9 @@ export const metadata: Metadata = {
   metadataBase: url ? new URL(url) : undefined,
   title: `${site.nome} | ${site.endereco.bairro}, ${site.endereco.cidade}`,
   description: site.descricao,
-  icons: { icon: icone, apple: icone },
+  // O ícone do iPhone (PNG) é gerado por app/apple-icon.tsx; com "icons" declarado aqui,
+  // o Next não acrescenta o link sozinho, então ele vai explícito.
+  icons: { icon: icone, apple: { url: "/apple-icon", type: "image/png", sizes: "180x180" } },
   alternates: url ? { canonical: "/" } : undefined,
   openGraph: {
     title: site.nome,

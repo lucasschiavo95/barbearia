@@ -36,7 +36,7 @@ export default function Localizacao() {
           </a>
 
           <h3 className="subtitulo">Horário de funcionamento</h3>
-          <TabelaHorarios horarios={site.horarios} fuso={site.fusoHorario} />
+          <TabelaHorarios horarios={site.horarios} fuso={site.fusoHorario} excecoes={site.excecoes} />
 
           {site.pagamentos?.length ? (
             <>

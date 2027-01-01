@@ -9,6 +9,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
+  // Imagens de referência dos testes de aparência, uma pasta por aparelho.
+  snapshotPathTemplate: "{testDir}/aparencia/{projectName}/{arg}{ext}",
+  expect: { toHaveScreenshot: { animations: "disabled", caret: "hide" } },
   use: {
     baseURL: `http://localhost:${porta}`,
     trace: "off",

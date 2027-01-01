@@ -67,6 +67,11 @@ export default definirCliente({
     sabado: [["08:00", "17:00"]],
     domingo: [],
   },
+  // Feriados e dias especiais (AAAA-MM-DD): valem no lugar do horário da semana. [] = fechado.
+  // excecoes: [
+  //   { data: "2027-01-01", horario: [], motivo: "Ano Novo" },
+  //   { data: "2027-12-24", horario: [["09:00", "14:00"]], motivo: "Véspera de Natal" },
+  // ],
 
   galeria: [
     { src: "/clientes/navalha-de-ouro/galeria/foto-1.svg", alt: "Corte degradê" },

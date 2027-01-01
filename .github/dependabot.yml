@@ -1,0 +1,19 @@
+# O GitHub abre um pedido de atualização por semana; o CI testa cada um antes de juntar.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # Pequenas correções juntas, num pedido só.
+      correcoes:
+        update-types: [minor, patch]
+    ignore:
+      # O Playwright precisa ficar na versão do navegador instalado nos ambientes de teste.
+      - dependency-name: "@playwright/test"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

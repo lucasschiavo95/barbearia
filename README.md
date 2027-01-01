@@ -57,10 +57,14 @@ No Windows (PowerShell): `$env:CLIENTE="navalha-de-ouro"; npm run dev`
 - **Fotos otimizadas**: o site entrega cada foto em WebP/AVIF, no tamanho certo para a tela, e carrega a galeria só quando o visitante chega nela
 - **Selo "Aberto agora"**, no fuso da barbearia: avisa "Fecha em 15 min", mostra "Abre hoje às 13:00" no almoço e "Fechado · abre amanhã às 10:00" à noite
 - **Horários com pausa** (almoço) e o dia de hoje destacado na tabela
+- **Feriados e dias especiais**: no Ano Novo o selo diz "Fechado · Ano Novo · abre amanhã às 09:00", e os horários diferentes dos próximos 30 dias aparecem abaixo da tabela
 - **Serviços** com preço, duração e destaque "Mais pedido"
 - **Equipe**, **galeria** com foto ampliada (setas e teclado), **depoimentos**, **perguntas frequentes** e **formas de pagamento**. As seções sem conteúdo somem sozinhas
 - **Mapa que só carrega ao clicar**: a página abre mais rápido e nada vai para o Google sem o visitante pedir
 - **Menu no celular**, botão flutuante de WhatsApp
+- **Página 404** em português, no visual da barbearia, com botões para o início e para agendar
+- **Ícone na tela inicial do iPhone** (PNG gerado a partir do ícone do cliente)
+- **Cabeçalhos de segurança**: o site não pode ser exibido dentro de outro, sempre em HTTPS, sem anunciar a tecnologia
 - **Google e redes sociais**: dados estruturados (barbearia, horários, serviços e perguntas), imagem de prévia gerada para o link no WhatsApp, `sitemap.xml` e `robots.txt`
 - **Acessibilidade**: atalho "pular para o conteúdo", foco visível no teclado, textos alternativos, contraste conferido nos testes e menos animação para quem prefere
 
@@ -84,6 +88,7 @@ Dicas de configuração:
 - `horarios`: `[]` é fechado; `[["09:00", "12:00"], ["13:00", "19:00"]]` é aberto com pausa para almoço.
 - `avisoPortfolio`: deixe de fora num cliente real.
 - `fotoCapa`: JPG com uns 1920 px de largura, em `public/clientes/<slug>/`. Pode ser pesada: o site gera as versões leves.
+- `excecoes`: feriados e dias especiais, como `{ data: "2027-01-01", horario: [], motivo: "Ano Novo" }` (fechado) ou `{ data: "2027-12-24", horario: [["09:00", "14:00"]] }`. Valem no lugar do horário da semana, no selo, na tabela e no Google. Os dos próximos 30 dias aparecem abaixo da tabela.
 - `promocao`: `inicio` e `fim` no formato `"2027-08-02"`, ambos opcionais. A data é conferida no navegador, no fuso da barbearia, então a faixa aparece e some sem precisar publicar de novo.
 
 ## Contar os cliques no WhatsApp (Umami)
@@ -121,9 +126,16 @@ Os testes no navegador rodam como **computador**, **celular** e **tablet** e con
 - que a tela não "pula" enquanto carrega;
 - que os botões têm pelo menos 44 px para o dedo;
 - que o cabeçalho cabe numa linha de 768 a 1280 px;
-- acessibilidade automática com o [axe](https://github.com/dequelabs/axe-core).
+- acessibilidade automática com o [axe](https://github.com/dequelabs/axe-core);
+- feriados no selo e na tabela, a página 404, o ícone do iPhone e os cabeçalhos de segurança.
 
 Na primeira vez, eles pedem `npx playwright install chromium`. No GitHub, tudo isso roda sozinho a cada push (aba **Actions**), para cada cliente, e também no **Safari do iPhone**. Para rodar o Safari no seu computador: `npx playwright install webkit` e depois `WEBKIT=1 npm run test:e2e`.
+
+**Cobertura:** `npm run test:cobertura` mostra quanto da lógica os testes unitários cobrem; abaixo de 90% das linhas, o CI reprova. O resumo aparece na página de cada execução, na aba Actions.
+
+**Aparência:** os testes em `tests/e2e/aparencia.spec.ts` comparam prints do topo, dos serviços e dos horários com imagens de referência em `tests/e2e/aparencia/`, e reprovam se algo mudar sem querer. Rodam só no CI, porque as referências são geradas no Linux (em outro sistema a fonte sai um pouco diferente). Quando mudar o visual de propósito, gere as referências de novo no Linux com `npm run build && npm run test:aparencia:atualizar`, ou baixe as imagens novas que o CI deixa na execução que falhou. Cliente sem referência tem esses testes pulados.
+
+**Atualizações:** o Dependabot abre pedidos de atualização das dependências toda semana, e o CI testa cada um.
 
 ## Estrutura
 

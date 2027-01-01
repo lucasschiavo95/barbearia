@@ -24,6 +24,9 @@ export type Intervalo = readonly [abre: string, fecha: string];
  */
 export type Horarios = Record<DiaSemana, readonly Intervalo[]>;
 
+/** Dia com horário diferente do normal: feriado, véspera, férias. `horario: []` = fechado. */
+export type Excecao = { data: string; horario: readonly Intervalo[]; motivo?: string };
+
 export type Servico = {
   nome: string;
   descricao?: string;
@@ -102,6 +105,8 @@ export type Cliente = {
 
   servicos: readonly Servico[];
   horarios: Horarios;
+  /** Feriados e dias especiais, no formato AAAA-MM-DD. Valem no lugar do horário da semana. */
+  excecoes?: readonly Excecao[];
   galeria: readonly Foto[];
   depoimentos: readonly Depoimento[];
   equipe?: readonly Profissional[];

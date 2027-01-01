@@ -59,6 +59,14 @@ export default definirCliente({
     sabado: [["09:00", "18:00"]],
     domingo: [],
   },
+  // Feriados e dias especiais: valem no lugar do horário da semana. [] = fechado.
+  excecoes: [
+    { data: "2026-12-31", horario: [["10:00", "16:00"]], motivo: "Véspera de Ano Novo" },
+    { data: "2027-01-01", horario: [], motivo: "Ano Novo" },
+    { data: "2027-02-08", horario: [], motivo: "Carnaval" },
+    { data: "2027-02-09", horario: [], motivo: "Carnaval" },
+    { data: "2027-02-10", horario: [["13:00", "21:00"]], motivo: "Quarta de Cinzas" },
+  ],
 
   galeria: [
     { src: "/clientes/pedra-e-mar/galeria/foto-1.svg", alt: "Degradê na régua" },

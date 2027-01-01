@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { clientes } from "@/clientes";
-import { criarCliente, identificador, MODELO, registrar } from "../../scripts/novo-cliente.mjs";
+import { configuracaoNova, criarCliente, identificador, MODELO, registrar } from "../../scripts/novo-cliente.mjs";
 
 const raizProjeto = join(__dirname, "..", "..");
 
@@ -36,6 +36,12 @@ describe("registrar", () => {
 
   it("falha com mensagem clara se o index.ts mudou de formato", () => {
     expect(() => registrar("export const outros = [];", "x")).toThrow(/clientes\/index.ts/);
+  });
+});
+
+describe("configuracaoNova", () => {
+  it("falha com mensagem clara se o modelo mudou de formato", () => {
+    expect(() => configuracaoNova("export default {}", "x", "X")).toThrow(/slug e nome no formato esperado/);
   });
 });
 

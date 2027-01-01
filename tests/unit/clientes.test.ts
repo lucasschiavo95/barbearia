@@ -81,9 +81,30 @@ describe("validarCliente pega erros comuns", () => {
   it("foto fora da pasta do cliente", () =>
     expect(com({ galeria: [{ src: "/galeria/foto.jpg", alt: "x" }] })).toMatch(/public\/clientes/));
   it("foto sem descrição", () => expect(com({ galeria: [{ src: `/clientes/${base.slug}/a.jpg`, alt: " " }] })).toMatch(/alt/));
+  it("dia da semana faltando", () => {
+    const { sabado: _, ...semSabado } = base.horarios;
+    expect(com({ horarios: semSabado as typeof base.horarios })).toMatch(/horário de Sábado faltando/);
+  });
   it("hora mal escrita", () => expect(com({ horarios: { ...base.horarios, terca: [["9h", "19h"]] } })).toMatch(/HH:MM/));
   it("abre depois de fechar", () =>
     expect(com({ horarios: { ...base.horarios, terca: [["19:00", "09:00"]] } })).toMatch(/antes de fecha/));
+  it("exceção com data no formato brasileiro", () =>
+    expect(com({ excecoes: [{ data: "01/01/2027", horario: [] }] })).toMatch(/exceção: data "01\/01\/2027"/));
+  it("exceção repetida", () =>
+    expect(
+      com({
+        excecoes: [
+          { data: "2027-01-01", horario: [] },
+          { data: "2027-01-01", horario: [] },
+        ],
+      }),
+    ).toMatch(/repetida/));
+  it("exceção com hora mal escrita", () =>
+    expect(com({ excecoes: [{ data: "2026-12-31", horario: [["9h", "15h"]] }] })).toMatch(
+      /exceção 2026-12-31: horário "9h–15h"/,
+    ));
+  it("exceção com motivo longo demais", () =>
+    expect(com({ excecoes: [{ data: "2027-01-01", horario: [], motivo: "x".repeat(31) }] })).toMatch(/motivo/));
   it("períodos sobrepostos", () =>
     expect(
       com({

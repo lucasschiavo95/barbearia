@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-export type OrigemClique = "cabecalho" | "menu" | "topo" | "servico" | "promocao" | "localizacao" | "rodape" | "flutuante";
+export type OrigemClique =
+  "cabecalho" | "menu" | "topo" | "servico" | "promocao" | "localizacao" | "rodape" | "flutuante" | "pagina-nao-encontrada";
 
 type Props = {
   href: string;

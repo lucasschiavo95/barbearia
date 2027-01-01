@@ -1,4 +1,4 @@
-import { horariosSchemaOrg } from "./horario";
+import { excecoesSchemaOrg, horariosSchemaOrg } from "./horario";
 import { linkComoChegar, linkInstagram } from "./links";
 import type { Cliente } from "./tipos";
 
@@ -29,6 +29,7 @@ export function dadosEstruturados(site: Cliente, url?: string): object[] {
       addressCountry: "BR",
     },
     openingHoursSpecification: horariosSchemaOrg(site.horarios),
+    ...(site.excecoes?.length && { specialOpeningHoursSpecification: excecoesSchemaOrg(site.excecoes) }),
     hasMap: linkComoChegar(site),
     ...(site.instagram && { sameAs: [linkInstagram(site.instagram)] }),
     makesOffer: site.servicos.map((s) => {

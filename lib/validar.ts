@@ -1,5 +1,5 @@
 import { paraMinutos } from "./horario";
-import { type Cliente, DIAS, NOME_DIA } from "./tipos";
+import { type Cliente, DIAS, type Intervalo, NOME_DIA } from "./tipos";
 
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const COR = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
@@ -17,6 +17,22 @@ function fusoValido(fuso: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** Problemas numa lista de períodos de um dia: formato HH:MM, abre antes de fechar, em ordem e sem sobrepor. */
+function problemasDosIntervalos(intervalos: readonly Intervalo[]): string[] {
+  const problemas: string[] = [];
+  let fimAnterior = -1;
+  for (const [abre, fecha] of intervalos) {
+    if (!HORA.test(abre) || !HORA.test(fecha)) {
+      problemas.push(`horário "${abre}–${fecha}" deve estar no formato HH:MM`);
+      continue;
+    }
+    if (paraMinutos(abre) >= paraMinutos(fecha)) problemas.push(`abre (${abre}) precisa ser antes de fecha (${fecha})`);
+    if (paraMinutos(abre) <= fimAnterior) problemas.push("períodos fora de ordem ou sobrepostos");
+    fimAnterior = paraMinutos(fecha);
+  }
+  return problemas;
 }
 
 /**
@@ -53,16 +69,20 @@ export function validarCliente(c: Cliente): string[] {
       erro(`horário de ${NOME_DIA[dia]} faltando (use [] para fechado)`);
       continue;
     }
-    let fimAnterior = -1;
-    for (const [abre, fecha] of intervalos) {
-      if (!HORA.test(abre) || !HORA.test(fecha)) {
-        erro(`${NOME_DIA[dia]}: horário "${abre}–${fecha}" deve estar no formato HH:MM`);
-        continue;
-      }
-      if (paraMinutos(abre) >= paraMinutos(fecha)) erro(`${NOME_DIA[dia]}: abre (${abre}) precisa ser antes de fecha (${fecha})`);
-      if (paraMinutos(abre) <= fimAnterior) erro(`${NOME_DIA[dia]}: períodos fora de ordem ou sobrepostos`);
-      fimAnterior = paraMinutos(fecha);
+    for (const problema of problemasDosIntervalos(intervalos)) erro(`${NOME_DIA[dia]}: ${problema}`);
+  }
+
+  const datasExcecao = new Set<string>();
+  for (const e of c.excecoes ?? []) {
+    if (!dataValida(e.data)) {
+      erro(`exceção: data "${e.data}" deve ser AAAA-MM-DD (ex.: 2027-01-01)`);
+      continue;
     }
+    if (datasExcecao.has(e.data)) erro(`exceção: data ${e.data} repetida`);
+    datasExcecao.add(e.data);
+    if (e.motivo !== undefined && (!e.motivo.trim() || e.motivo.length > 30))
+      erro(`exceção ${e.data}: motivo deve ter de 1 a 30 caracteres (aparece no selo do topo)`);
+    for (const problema of problemasDosIntervalos(e.horario)) erro(`exceção ${e.data}: ${problema}`);
   }
 
   if (c.servicos.length === 0) erro("nenhum serviço cadastrado");

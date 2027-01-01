@@ -22,7 +22,7 @@ export default function Hero() {
         />
       )}
       <div className="container hero-conteudo">
-        <StatusAberto horarios={site.horarios} fuso={site.fusoHorario} />
+        <StatusAberto horarios={site.horarios} fuso={site.fusoHorario} excecoes={site.excecoes} />
         <h1>{site.nome}</h1>
         <p className="hero-slogan">{site.slogan}</p>
         <div className="hero-botoes">

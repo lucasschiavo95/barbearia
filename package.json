@@ -11,7 +11,9 @@
     "formatar": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:cobertura": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:aparencia:atualizar": "APARENCIA=1 ATUALIZANDO_APARENCIA=1 playwright test tests/e2e/aparencia.spec.ts --update-snapshots",
     "validar": "vitest run tests/unit/clientes.test.ts",
     "novo-cliente": "node scripts/novo-cliente.mjs"
   },
@@ -26,6 +28,7 @@
     "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
+    "@vitest/coverage-v8": "5.1.2",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },

@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { CLIENTE_PADRAO } from "@/clientes";
+import { carregarCliente } from "@/lib/site";
 
 // O Google Maps não é carregado nos testes: só conferimos que o iframe é criado.
 test.beforeEach(async ({ page }) => {
@@ -303,4 +305,54 @@ test("sem problemas de acessibilidade detectáveis (axe)", async ({ page }) => {
   const resultado = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   const problemas = resultado.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
   expect(problemas).toEqual([]);
+});
+
+const cliente = carregarCliente(process.env.CLIENTE ?? CLIENTE_PADRAO);
+
+test("feriado: o selo e a tabela mostram o dia fechado, com o motivo", async ({ page }) => {
+  const feriado = cliente.excecoes?.find((e) => e.horario.length === 0);
+  test.skip(!feriado, "este cliente não tem feriado cadastrado");
+  if (!feriado) return;
+  await page.clock.setFixedTime(new Date(`${feriado.data}T12:00:00-03:00`));
+  await page.goto("/");
+  const motivo = feriado.motivo ?? "";
+  await expect(page.locator(".status")).toHaveText(new RegExp(`^Fechado${motivo ? ` · ${motivo}` : ""}`));
+  await expect(page.locator(".horario-hoje td")).toHaveText(`Fechado${motivo ? ` (${motivo})` : ""}`);
+  await expect(page.locator(".horarios-especiais")).toContainText(motivo);
+});
+
+test("página não encontrada: em português, no visual da barbearia, com saída", async ({ page }) => {
+  const resposta = await page.goto("/pagina-que-nao-existe");
+  expect(resposta?.status()).toBe(404);
+  await expect(page).toHaveTitle(`Página não encontrada | ${cliente.nome}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Página não encontrada");
+  await expect(page.getByRole("link", { name: "Ir para o início" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "Agendar pelo WhatsApp" })).toHaveAttribute(
+    "data-umami-event-origem",
+    "pagina-nao-encontrada",
+  );
+  // As cores do cliente valem também aqui
+  const fundo = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--cor-fundo").trim());
+  expect(fundo).toBe(cliente.cores.fundo);
+});
+
+test("ícone do iPhone: PNG de 180 x 180", async ({ page, request }) => {
+  await page.goto("/");
+  const href = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
+  expect(href).toBeTruthy();
+  const resposta = await request.get(href ?? "");
+  expect(resposta.headers()["content-type"]).toBe("image/png");
+  const png = await resposta.body();
+  // Largura e altura ficam nos bytes 16 a 23 do cabeçalho do PNG
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([180, 180]);
+});
+
+test("cabeçalhos de segurança, sem anunciar a tecnologia", async ({ request }) => {
+  const cabecalhos = (await request.get("/")).headers();
+  expect(cabecalhos["x-frame-options"]).toBe("DENY");
+  expect(cabecalhos["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(cabecalhos["x-content-type-options"]).toBe("nosniff");
+  expect(cabecalhos["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(cabecalhos["strict-transport-security"]).toContain("max-age=");
+  expect(cabecalhos["x-powered-by"]).toBeUndefined();
 });

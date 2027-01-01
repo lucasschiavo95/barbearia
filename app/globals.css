@@ -809,6 +809,37 @@ main > .secao:nth-of-type(even) :is(.servico, .depoimento, .profissional, .pergu
   font-weight: 600;
 }
 
+/* Feriados e dias especiais dos próximos 30 dias, logo abaixo da tabela */
+.horarios-especiais {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--cor-primaria);
+  border-radius: 10px;
+}
+
+.horarios-especiais h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  color: var(--cor-primaria);
+}
+
+.horarios-especiais ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.horarios-especiais li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0;
+}
+
+.horarios-especiais-motivo {
+  color: var(--cor-texto-suave);
+}
+
 .pagamentos {
   list-style: none;
   padding: 0;
@@ -960,4 +991,33 @@ main > .secao:nth-of-type(even) :is(.servico, .depoimento, .profissional, .pergu
     /* biome-ignore lint/complexity/noImportantStyles: idem */
     animation: none !important;
   }
+}
+
+/* ---------- Página não encontrada (404) ---------- */
+.nao-encontrada {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 3rem 0;
+  text-align: center;
+}
+
+.nao-encontrada-codigo {
+  margin: 2rem 0 0;
+  font-family: var(--fonte-titulo), Georgia, serif;
+  font-size: clamp(4rem, 18vw, 7rem);
+  line-height: 1;
+  color: var(--cor-primaria);
+}
+
+.nao-encontrada h1 {
+  margin: 0.5rem 0;
+}
+
+.nao-encontrada p:not(.nao-encontrada-codigo) {
+  color: var(--cor-texto-suave);
+}
+
+.nao-encontrada .hero-botoes {
+  justify-content: center;
 }
