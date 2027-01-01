@@ -1,0 +1,45 @@
+name: Atualizar aparência
+
+# Gera de novo as imagens de referência dos testes de aparência, na mesma máquina
+# em que o CI compara (a fonte sai um pouco diferente em cada sistema), e faz o
+# commit delas. Rode pela aba Actions > "Atualizar aparência" > Run workflow,
+# depois de mudar o visual de propósito ou de criar um cliente novo.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    name: Gerar imagens de referência
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Gerar as imagens de cada cliente
+        run: |
+          for cliente in $(ls clientes/*.ts | xargs -n1 basename -s .ts | grep -vx index); do
+            echo "::group::$cliente"
+            rm -rf .next
+            CLIENTE=$cliente npm run build
+            CLIENTE=$cliente npm run test:aparencia:atualizar
+            echo "::endgroup::"
+          done
+      - name: Commit das imagens novas
+        run: |
+          git add tests/e2e/aparencia
+          if git diff --cached --quiet; then
+            echo "As imagens de referência já estavam em dia."
+            exit 0
+          fi
+          # Commit no nome do dono do repositório, como os outros commits do projeto.
+          git config user.name "Lucas Schiavo"
+          git config user.email "125671382+lucasschiavo95@users.noreply.github.com"
+          git commit -m "Atualiza as imagens de referência dos testes de aparência"
+          git push

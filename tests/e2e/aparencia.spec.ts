@@ -4,10 +4,10 @@ import { expect, type Page, test } from "@playwright/test";
 
 // Testes de aparência: comparam prints com imagens de referência, para pegar mudanças
 // visuais que ninguém pediu (um texto quebrando, um botão sumindo, uma cor errada).
-// As referências ficam em tests/e2e/aparencia/ e são geradas no Linux, como no CI:
-// a mesma fonte sai um pouco diferente em outro sistema. Por isso rodam só no CI,
-// ou aqui com APARENCIA=1. Para gerar ou atualizar as referências (no Linux):
-//   npm run build && npm run test:aparencia:atualizar
+// As referências ficam em tests/e2e/aparencia/ e são geradas na máquina do GitHub, a
+// mesma que compara: a fonte sai um pouco diferente em cada computador, a ponto de um
+// texto quebrar de linha. Por isso rodam só no CI (ou aqui com APARENCIA=1, sabendo que
+// pode haver diferença). Para gerar de novo: Actions > "Atualizar aparência" > Run workflow.
 const cliente = process.env.CLIENTE ?? "pedra-e-mar";
 
 test.skip(!process.env.CI && !process.env.APARENCIA, "aparência roda no CI (ou com APARENCIA=1)");

@@ -133,7 +133,7 @@ Na primeira vez, eles pedem `npx playwright install chromium`. No GitHub, tudo i
 
 **Cobertura:** `npm run test:cobertura` mostra quanto da lógica os testes unitários cobrem; abaixo de 90% das linhas, o CI reprova. O resumo aparece na página de cada execução, na aba Actions.
 
-**Aparência:** os testes em `tests/e2e/aparencia.spec.ts` comparam prints do topo, dos serviços e dos horários com imagens de referência em `tests/e2e/aparencia/`, e reprovam se algo mudar sem querer. Rodam só no CI, porque as referências são geradas no Linux (em outro sistema a fonte sai um pouco diferente). Quando mudar o visual de propósito, gere as referências de novo no Linux com `npm run build && npm run test:aparencia:atualizar`, ou baixe as imagens novas que o CI deixa na execução que falhou. Cliente sem referência tem esses testes pulados.
+**Aparência:** os testes em `tests/e2e/aparencia.spec.ts` comparam prints do topo, dos serviços e dos horários com imagens de referência em `tests/e2e/aparencia/`, e reprovam se algo mudar sem querer. Rodam só no CI e as referências são geradas **na própria máquina do GitHub**: a mesma fonte sai um pouco diferente em cada computador, a ponto de um texto quebrar de linha. Quando mudar o visual de propósito ou criar um cliente novo, gere as referências de novo em **Actions → Atualizar aparência → Run workflow**: a ação faz o commit das imagens novas. Cliente sem referência tem esses testes pulados. Se um teste de aparência falhar, o CI guarda a imagem esperada, a recebida e a diferença para baixar na página da execução.
 
 **Atualizações:** o Dependabot abre pedidos de atualização das dependências toda semana, e o CI testa cada um.
 
