@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   atualizar:
@@ -43,3 +44,8 @@ jobs:
           git config user.email "125671382+lucasschiavo95@users.noreply.github.com"
           git commit -m "Atualiza as imagens de referência dos testes de aparência"
           git push
+      # Um commit feito por uma ação não dispara o CI sozinho; então ele é chamado aqui.
+      - name: Rodar o CI com as imagens novas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref "${{ github.ref_name }}"

@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Também pela aba Actions > CI > Run workflow (e pela ação Atualizar aparência).
+  workflow_dispatch:
 
 jobs:
   verificar:
