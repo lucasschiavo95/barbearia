@@ -174,7 +174,8 @@ main:focus {
 .header {
   position: sticky;
   top: 0;
-  z-index: 10;
+  /* acima do botão flutuante (20): com o menu aberto, o fundo escuro cobre também o botão */
+  z-index: 30;
   background: color-mix(in srgb, var(--cor-fundo) 88%, transparent);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--cor-borda);
@@ -291,6 +292,15 @@ main:focus {
   box-shadow: 0 12px 24px #0002;
 }
 
+.menu-fundo {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  background: #00000059;
+}
+
 .menu-lista[hidden] {
   display: none;
 }
@@ -308,7 +318,8 @@ main:focus {
 
 /* ---------- Topo (hero) ---------- */
 .hero {
-  min-height: 82vh;
+  /* svh: a altura não muda quando a barra de endereço do celular aparece ou some */
+  min-height: 82svh;
   display: grid;
   align-items: center;
   text-align: center;
@@ -339,6 +350,11 @@ main:focus {
 .hero-foto {
   z-index: -2;
   object-fit: cover;
+}
+
+/* Sobre a foto, o contorno de foco fica branco: a cor principal pode sumir no fundo escuro */
+.hero-com-foto :focus-visible {
+  outline-color: #ffffff;
 }
 
 .hero-com-foto .status {

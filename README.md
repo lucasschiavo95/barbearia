@@ -66,7 +66,7 @@ No Windows (PowerShell): `$env:CLIENTE="navalha-de-ouro"; npm run dev`
 - **Ícone na tela inicial do iPhone** (PNG gerado a partir do ícone do cliente)
 - **Cabeçalhos de segurança**: o site não pode ser exibido dentro de outro, sempre em HTTPS, sem anunciar a tecnologia
 - **Google e redes sociais**: dados estruturados (barbearia, horários, serviços e perguntas), imagem de prévia gerada para o link no WhatsApp, `sitemap.xml` e `robots.txt`
-- **Acessibilidade**: atalho "pular para o conteúdo", foco visível no teclado, textos alternativos, contraste conferido nos testes e menos animação para quem prefere
+- **Acessibilidade**: atalho "pular para o conteúdo", foco visível no teclado, textos alternativos, contraste das cores conferido já no build (mínimo 4,5:1, o AA do WCAG), menu do celular que fecha com Esc ou tocando fora, e menos animação para quem prefere
 
 ## Fazer o site de um cliente novo
 

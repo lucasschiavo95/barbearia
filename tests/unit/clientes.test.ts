@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CLIENTE_PADRAO, clientes } from "@/clientes";
+import { contraste } from "@/lib/cores";
 import type { Cliente } from "@/lib/tipos";
 import { validarCadastro, validarCliente } from "@/lib/validar";
 
@@ -23,14 +24,9 @@ describe.each(clientes.map((c) => [c.slug, c] as const))("cliente %s", (_slug, c
     }
   });
 
-  it("texto dos botões legível sobre a cor principal (contraste mínimo 4,5:1)", () => {
-    expect(contraste(cliente.cores.textoBotao, cliente.cores.primaria)).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it("texto legível sobre os dois fundos", () => {
+  it("texto principal bem legível sobre os dois fundos (7:1, nível AAA)", () => {
     for (const fundo of [cliente.cores.fundo, cliente.cores.fundoAlternativo]) {
       expect(contraste(cliente.cores.texto, fundo)).toBeGreaterThanOrEqual(7);
-      expect(contraste(cliente.cores.textoSuave, fundo), `textoSuave sobre ${fundo}`).toBeGreaterThanOrEqual(4.5);
     }
   });
 });
@@ -73,6 +69,14 @@ describe("validarCliente pega erros comuns", () => {
   it("Instagram da equipe com @", () =>
     expect(com({ equipe: [{ nome: "Marcão", instagram: "@marcao" }] })).toMatch(/equipe: instagram de Marcão/));
   it("fuso inexistente", () => expect(com({ fusoHorario: "Brasil/Rio" })).toMatch(/fusoHorario/));
+  it("texto dos botões ilegível sobre a cor principal", () =>
+    expect(com({ cores: { ...base.cores, textoBotao: base.cores.primaria } })).toMatch(
+      /textoBotao sobre primaria tem contraste 1\.00:1/,
+    ));
+  it("cor principal clara demais para links sobre o fundo", () =>
+    expect(com({ cores: { ...base.cores, primaria: base.cores.fundo } })).toMatch(/primaria \(links e preços\) sobre fundo/));
+  it("texto suave apagado demais", () =>
+    expect(com({ cores: { ...base.cores, textoSuave: "#999999" } })).toMatch(/textoSuave sobre/));
   it("cor sem #", () => expect(com({ cores: { ...base.cores, primaria: "c9a227" } })).toMatch(/primaria/));
   it("url com barra no fim", () => expect(com({ url: "https://exemplo.com.br/" })).toMatch(/url/));
   it("CEP sem hífen", () => expect(com({ endereco: { ...base.endereco, cep: "22270000" } })).toMatch(/CEP/));
@@ -139,18 +143,3 @@ describe("validarCliente pega erros comuns", () => {
     ).toBe(""));
   it("configuração correta não acusa nada", () => expect(com({})).toBe(""));
 });
-
-// Contraste WCAG entre duas cores hexadecimais (a transparência é ignorada).
-function contraste(a: string, b: string): number {
-  const luz = (hex: string) => {
-    const h = hex.replace("#", "");
-    const cheio = h.length === 3 ? [...h].map((x) => x + x).join("") : h.slice(0, 6);
-    const [r, g, bl] = [0, 2, 4].map((i) => {
-      const v = parseInt(cheio.slice(i, i + 2), 16) / 255;
-      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-  };
-  const [l1, l2] = [luz(a), luz(b)].sort((x, y) => y - x);
-  return (l1 + 0.05) / (l2 + 0.05);
-}

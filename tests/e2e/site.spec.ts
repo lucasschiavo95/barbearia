@@ -128,6 +128,15 @@ test("menu do celular abre, navega e fecha", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Fechar menu" })).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(lista).toBeHidden();
+  // Esc devolve o foco ao botão do menu
+  await expect(botao).toBeFocused();
+  // Tocar na página escurecida, fora do menu, também fecha
+  await botao.click();
+  await expect(page.locator(".menu-fundo")).toBeVisible();
+  const caixa = await lista.boundingBox();
+  await page.mouse.click(20, (caixa?.y ?? 0) + (caixa?.height ?? 0) + 40);
+  await expect(lista).toBeHidden();
+  await expect(page.locator(".menu-fundo")).toHaveCount(0);
   await botao.click();
   await lista.getByRole("link", { name: "Serviços" }).click();
   await expect(lista).toBeHidden();

@@ -1,3 +1,4 @@
+import { CONTRASTE_MINIMO, contraste } from "./cores";
 import { paraMinutos } from "./horario";
 import { type Cliente, DIAS, type Intervalo, NOME_DIA } from "./tipos";
 
@@ -61,6 +62,9 @@ export function validarCliente(c: Cliente): string[] {
 
   for (const [nome, valor] of Object.entries(c.cores)) {
     if (!COR.test(valor)) erro(`cor "${nome}" = "${valor}" deve ser hexadecimal (ex.: #c9a227)`);
+  }
+  if (Object.values(c.cores).every((v) => COR.test(v))) {
+    for (const problema of problemasDeContraste(c.cores)) erro(problema);
   }
 
   for (const dia of DIAS) {
@@ -132,6 +136,30 @@ const CAMPOS_UNICOS = [
 ] as const;
 
 /** Confere o cadastro inteiro: o que precisa ser único entre os clientes. */
+/**
+ * Pares de cores que aparecem juntos no site e precisam ser legíveis (WCAG AA, 4,5:1):
+ * textos sobre os dois fundos, a cor principal usada em links e preços, e o texto dos botões.
+ */
+function problemasDeContraste(cores: Cliente["cores"]): string[] {
+  const pares: [string, keyof Cliente["cores"], keyof Cliente["cores"]][] = [
+    ["texto", "texto", "fundo"],
+    ["texto", "texto", "fundoAlternativo"],
+    ["textoSuave", "textoSuave", "fundo"],
+    ["textoSuave", "textoSuave", "fundoAlternativo"],
+    ["primaria (links e preços)", "primaria", "fundo"],
+    ["primaria (links e preços)", "primaria", "fundoAlternativo"],
+    ["textoBotao", "textoBotao", "primaria"],
+  ];
+  return pares.flatMap(([rotulo, frente, fundo]) => {
+    const valor = contraste(cores[frente], cores[fundo]);
+    return valor < CONTRASTE_MINIMO
+      ? [
+          `cores: ${rotulo} sobre ${fundo} tem contraste ${valor.toFixed(2)}:1, o mínimo é ${CONTRASTE_MINIMO}:1 (escureça ou clareie uma das duas)`,
+        ]
+      : [];
+  });
+}
+
 export function validarCadastro(clientes: readonly Cliente[]): string[] {
   const erros: string[] = [];
   for (const [campo, valor] of CAMPOS_UNICOS) {
